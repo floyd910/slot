@@ -193,8 +193,9 @@ export const mapJsonSpinPayload = (payload, params = {}) => {
     if (!numeric(value) || Number(value) < 0) fail();
     return Number(value);
   });
-  if (payload.updatedBallance != null && (!numeric(payload.updatedBallance) || Number(payload.updatedBallance) < 0)) fail();
-  return mapSpinValues(payload, { A: rows[0], B: rows[1], C: rows[2], D: buildBonusRow(payload.Gold) }, koffs, params);
+  const balance = payload.balance ?? payload.updatedBallance;
+  if (balance != null && (!numeric(balance) || Number(balance) < 0)) fail();
+  return mapSpinValues({ ...payload, updatedBallance: balance }, { A: rows[0], B: rows[1], C: rows[2], D: buildBonusRow(payload.Gold) }, koffs, params);
 };
 
 const mapSpinValues = (attrs, grid, backendKoffs, params) => {

@@ -68,11 +68,19 @@ test('ordinary remote spins avoid partner mutations and retain unpaid wins',asyn
           options['set'+key]=value=>{live.current[prop]=typeof value==='function'?value(live.current[prop]??(key==='SpinHistory'?[]:0)):value;};
         }
         const previousFetch=globalThis.fetch;
-        globalThis.fetch=async(url,...args)=>url.endsWith('/freespins') ? new Response(JSON.stringify({CountFreeSpin:'0'})) : previousFetch(url,...args);
+        let walletReads=0;
+        globalThis.fetch=async(url,...args)=>{
+          if(url.endsWith('/balance')) {
+            walletReads++;
+            if(balance===95)return Response.json({balance:99,currency:'USD',playerId:'7'});
+          }
+          return url.endsWith('/freespins') ? Response.json({CountFreeSpin:'0'}) : previousFetch(url,...args);
+        };
         const actions=createSpinActions(options);
         const result=await actions.handleSpin();
         assert.ok(result);assert.equal(result.creditedToBalance,undefined); // returned raw result; saved result carries credit status
         assert.equal(live.current.spinResult.creditedToBalance,false);
+        assert.equal(walletReads,balance==null?1:0);
         assert.equal(live.current.player.balance,balance??100);
         assert.equal(events.filter(e=>e.type==='UPDATE_BALANCE').length,balance==null?0:1);
         globalThis.fetch=async(url)=>url.endsWith('/balance')

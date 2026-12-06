@@ -170,32 +170,6 @@ export const preloadImage = async (
 export const preloadImages = (sources, options = {}) =>
   Promise.all(uniqueUrls(sources).map((src) => preloadImage(src, options)));
 
-export const preloadRequiredImages = async (
-  sources,
-  onProgress,
-  { timeoutMs = 30000 } = {},
-) => {
-  const urls = uniqueUrls(sources);
-  const total = urls.length;
-  let completed = 0;
-  onProgress?.(0);
-
-  // Required means decoded before a screen is shown. A longer timeout prevents
-  // slow production requests from being marked ready before their pixels exist.
-  await Promise.all(
-    urls.map(async (src) => {
-      await preloadImage(src, {
-        decode: true,
-        decodeTimeoutMs: 0,
-        fetchPriority: "high",
-        rejectOnError: true,
-        timeoutMs,
-      });
-      completed += 1;
-      onProgress?.(Math.floor((completed / total) * 100));
-    }),
-  );
-};
 const runWithConcurrency = async (items, limit, task) => {
   let nextIndex = 0;
   const worker = async () => {
@@ -208,6 +182,31 @@ const runWithConcurrency = async (items, limit, task) => {
   await Promise.all(
     Array.from({ length: Math.min(limit, items.length) }, worker),
   );
+};
+
+export const preloadRequiredImages = async (
+  sources,
+  onProgress,
+  { timeoutMs = 30000 } = {},
+) => {
+  const urls = uniqueUrls(sources);
+  const total = urls.length;
+  let completed = 0;
+  onProgress?.(0);
+
+  // Required means decoded before a screen is shown. A longer timeout prevents
+  // slow production requests from being marked ready before their pixels exist.
+  await runWithConcurrency(urls, 4, async (src) => {
+    await preloadImage(src, {
+      decode: true,
+      decodeTimeoutMs: 0,
+      fetchPriority: "high",
+      rejectOnError: true,
+      timeoutMs,
+    });
+    completed += 1;
+    onProgress?.(Math.floor((completed / total) * 100));
+  });
 };
 
 const preloadDeferredImages = (sources) =>
@@ -556,9 +555,7 @@ const preloadSymbolWinAnimation = (game, symbol) => {
       assets?.animatedImage,
       ...(Array.isArray(assets?.winFrames) ? assets.winFrames : []),
     ].filter(Boolean);
-    // The Spin reveal waits for this promise. Decode the winning artwork here,
-    // not after React swaps the visible layer, so the first animation frame is
-    // paint-ready and cannot flash the static symbol for an extra frame.
+    // Warm the decoded artwork for the win presentation.
     const imagePromise = preloadImages(sources, {
       decode: true,
       decodeTimeoutMs: 0,

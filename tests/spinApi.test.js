@@ -83,7 +83,10 @@ test('transport posts once, handles JSON, HTTP errors and aborts without retries
   } finally {globalThis.fetch=original;}
 });
 
-test('updatedBallance maps to the displayed balance, including zero',()=>{
+test('spin balance takes precedence over legacy updatedBallance, including zero',()=>{
+ assert.equal(mapJsonSpinPayload({...fixture(),balance:'0',updatedBallance:'99'},params).balance,0);
+ assert.equal(mapJsonSpinPayload({...fixture(),balance:'99.25'},params).balance,99.25);
+ assert.throws(()=>mapJsonSpinPayload({...fixture(),balance:'bad'},params),{code:'BACKEND_RESPONSE_ERROR'});
   assert.equal(mapJsonSpinPayload({...fixture(),updatedBallance:'0'},params).balance,0);
   assert.equal(mapJsonSpinPayload({...fixture(),updatedBallance:'123.45'},params).balance,123.45);
   assert.equal(mapJsonSpinPayload({...fixture(),updatedBallance:1723},params).balance,1723);

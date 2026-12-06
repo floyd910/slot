@@ -163,15 +163,15 @@ export class SessionApiService {
     const initBalance = Number(remote.balance);
     const initCurrency = typeof remote.currency === "string" ? remote.currency.trim().toUpperCase() : "";
     const hasInitBalance = hasInitBalanceValue && Number.isFinite(initBalance) && initBalance >= 0;
-    const hasPartnerWallet = hasInitBalance && /^[A-Z]{3}$/.test(initCurrency);
+    const initDisplayCurrency = /^[A-Z]{3}$/.test(initCurrency)
+      ? initCurrency
+      : remote.NameValute ?? params.NameValute ?? params.nameValute ?? params.currency ?? "";
     const wallet = usesStandaloneDemoWallet(params)
       ? { balance: 1000, currency: remote.NameValute ?? params.NameValute ?? params.nameValute ?? params.currency ?? "", playerId: String(playerId) }
-      : hasPartnerWallet
-        ? { balance: initBalance, currency: initCurrency, playerId: String(remote.playerId ?? playerId) }
-        : recoveringPayment && hasInitBalance
-          ? { balance: initBalance, currency: remote.NameValute ?? params.currency ?? "", playerId: String(remote.playerId ?? playerId) }
-          : await requestBalance({ token: params.token, playerId });
-    const displayCurrency = hasPartnerWallet
+      : hasInitBalance
+        ? { balance: initBalance, currency: initDisplayCurrency, playerId: String(remote.playerId ?? playerId) }
+        : await requestBalance({ token: params.token, playerId });
+    const displayCurrency = hasInitBalance && !usesStandaloneDemoWallet(params) && /^[A-Z]{3}$/.test(initCurrency)
       ? initCurrency
       : typeof remote.NameValute === "string" && remote.NameValute.trim()
         ? remote.NameValute.trim().toUpperCase()
@@ -264,6 +264,17 @@ export class SessionApiService {
     if (spinRecovered) stateRecoveryService.completePendingRequest(pendingAtStart.requestId, params);
     const spinRolledBack = false;
     const paymentRecovered = reconcileConfirmedPayment(params, remote, gameState, wallet, pendingAtStart);
+    // Use the confirmed SumPay to credit the standalone wallet. If it is zero,
+    // fall back to the saved Collect Win amount for the same card.
+    const savedPaymentAmount = localStateAtStart?.idCard != null &&
+      String(localStateAtStart.idCard) === String(pendingAtStart?.idCard)
+      ? Number(localStateAtStart.currentWinSum) : 0;
+    const recoveredDisplayPayment = paymentRecovered && usesStandaloneDemoWallet(params) && !gameState.spinResult.isFreeSpin
+      ? {
+          payout: Number(remote.gameState.SumPay) || (savedPaymentAmount > 0 ? savedPaymentAmount : 0),
+          balanceBeforePay: pendingAtStart.displayBalanceBeforePay,
+        }
+      : null;
     const unresolvedPayment = recoveringPayment && stateRecoveryService.getPendingRequest(params)?.requestId === pendingAtStart.requestId;
 
     if(freeSpinsLeft>0 || freeSpinSeries.getPayments(params).some(card=>!card.paid)) {
@@ -286,6 +297,7 @@ export class SessionApiService {
     return {
       freeSpinDisplayBalance:freeSpinSeries.getHeldDisplayBalance(params),
       paymentRecovered,
+      recoveredDisplayPayment,
       recoveringPayment,
       spinRecovered,
       spinRolledBack,

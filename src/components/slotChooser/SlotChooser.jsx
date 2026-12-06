@@ -2,7 +2,6 @@ import { useSlotChooserItems } from "../../hooks/useSlotChooserItems.js";
 import { useLanguage } from "../../i18n.jsx";
 import { preventNativeSelection } from "../../utils/domEvents.js";
 import "./SlotChooser.css";
-
 export default function SlotChooser({
   activeRounds = [],
   interactive = true,

@@ -150,7 +150,8 @@ export class GameApiService {
         throw Object.assign(new Error("Resolve the pending operation before collection."), {code:"RECOVERY_REQUIRED"});
       }
       const body = buildPayForm(params, context);
-      const operation = {methodName:"/pay", requestId:params.requestId, idCard:params.idCard, idPartnerCard:params.idPartnerCard, roundId:params.idCard};
+      const operation = {methodName:"/pay", requestId:params.requestId, idCard:params.idCard, idPartnerCard:params.idPartnerCard, roundId:params.idCard,
+        displayBalanceBeforePay: usesStandaloneDemoWallet(context) ? params.displayBalanceBeforePay : undefined};
       stateRecoveryService.rememberPendingRequest(operation, context);
       try {
         const result = mapPayResponse(await sendPayRequest(body, {token:context.token, requestId:params.requestId, keepalive:params.keepalive === true}), params);

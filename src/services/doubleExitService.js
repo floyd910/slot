@@ -34,7 +34,7 @@ export function createDoubleExitHandler({getState,recovery,pay,onPaid,onError,on
     // Persist the payment obligation, never a resumable Double UI.
     recovery.saveRound({requestId:id,idCard:spin.idCard,operationType:'COLLECT',operationStatus:'WAITING_FOR_COLLECT',exitRequested:true,doubleAvailable:false,doubleState:null,doublingState:null,spinResult:spin,currentWinSum:Number(spin.WinSum)},context);
     onStart();
-    inFlight=pay({idCard:spin.idCard,requestId:id,keepalive}).then(result=>{
+    inFlight=pay({idCard:spin.idCard,requestId:id,keepalive,displayBalanceBeforePay:state.player?.balance}).then(result=>{
       recovery.completeRound(context);
       recovery.saveLastSpin({grid:spin.grid??state.grid,spinResult:{...spin,WinSum:0,creditedToBalance:true}},context);
       onPaid(result,state);

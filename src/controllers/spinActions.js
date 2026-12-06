@@ -403,11 +403,8 @@ export const createSpinActions = ({
         BackendWinSum: asNumber(apiResult.BackendWinSum, asNumber(apiResult.WinSum)),
         backendManagedWallet,
       };
-      const winAnimationPreload = visualMode
-        // Win art is cosmetic. A missing, slow, or malformed WebP must never
-        // turn an already confirmed Spin response into a gameplay error.
-        ? preloadResultWinAnimations(gameDefinition, result).catch(() => undefined)
-        : Promise.resolve();
+      // Cosmetic downloads must not delay an already confirmed result.
+      if (visualMode) void preloadResultWinAnimations(gameDefinition, result).catch(() => undefined);
       // Persist confirmed wins before animation; the ledger deduplicates API records.
       freeSpinSeries.recordResult(context, result, isFreeSpin);
       if(isFreeSpin && backendManagedWallet)freeSpinSeries.rememberConfirmedBalance(context,result.balance);
@@ -415,25 +412,25 @@ export const createSpinActions = ({
       const seriesWin = isFreeSpin || getAwardedFreeSpinCount(result) > 0
         ? freeSpinSeries.read(context)?.freeSpinsWinTotal ?? null : null;
 
-      if (backendManagedWallet && !isFreeSpin && result.balance != null) {
-        authoritativePartnerBalance = result.balance;
-        setPlayer((current) => {
-          const next = current ? { ...current, balance: result.balance } : current;
-          liveSpinStateRef.current = { ...liveSpinStateRef.current, player: next };
-          return next;
-        });
-      }
-      if (backendManagedWallet && !isFreeSpin && result.balance == null) {
-        const wallet = await refreshBalance({ duringOperation: true }).catch(() => null);
-        if (wallet) authoritativePartnerBalance = wallet.balance;
+      if (backendManagedWallet && !isFreeSpin) {
+        const wallet = result.balance == null
+          ? await refreshBalance({ duringOperation: true }).catch(() => null)
+          : null;
+        if (wallet) {
+          authoritativePartnerBalance = wallet.balance;
+        } else if (result.balance != null) {
+          authoritativePartnerBalance = result.balance;
+          setPlayer((current) => {
+            const next = current ? { ...current, balance: result.balance } : current;
+            liveSpinStateRef.current = { ...liveSpinStateRef.current, player: next };
+            return next;
+          });
+        }
       }
       if (visualMode) {
         const elapsedCloseMs = visualSpinStartedAt == null ? 0 : Date.now() - visualSpinStartedAt;
         const remainingCloseMs = Math.max(0, carpetCloseMs - elapsedCloseMs);
-        await Promise.all([
-          remainingCloseMs > 0 ? wait(remainingCloseMs) : Promise.resolve(),
-          winAnimationPreload,
-        ]);
+        if (remainingCloseMs > 0) await wait(remainingCloseMs);
       }
       const hasBackendWin = result.hasBackendWin ?? result.WinSum > 0;
       const awardedFreeSpins = backendManagedWallet ? 0 : getAwardedFreeSpinCount(result);
@@ -807,7 +804,8 @@ export const createSpinActions = ({
       liveSpinStateRef.current = {...liveSpinStateRef.current, status:"processing"};
       stateRecoveryService.saveRound({idCard:spinResult.idCard, requestId, operationType:"COLLECT", operationStatus:ROUND_OPERATION_STATUS.WAITING_FOR_COLLECT, currentWinSum:payout, WasDouble:doublingState?.step ?? 0, doubleAvailable:false, spinResult, doublingState}, context);
       setLastKnownState("pay-submitted");
-      const params = {idCard:spinResult.idCard, idPartnerCard:spinResult.idPartnerCard, requestId};
+      const params = {idCard:spinResult.idCard, idPartnerCard:spinResult.idPartnerCard, requestId,
+        displayBalanceBeforePay: usesStandaloneDemoWallet(context) ? player?.balance : undefined};
       const payResult = backendManagedWallet ? await frameApi.pay(params) : await withTimeout(frameApi.pay(params), "Pay");
       const settlement = !backendManagedWallet && spinResult.partnerRoundId && !spinResult.partnerSettled
         ? await partnerApi.settleRound({requestId:buildRequestId("partner-settle"), partnerRoundId:spinResult.partnerRoundId, gameRoundId:spinResult.idCard, finalWin:payout, doubleSteps:doublingState?.step ?? 0}) : null;

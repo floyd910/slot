@@ -457,6 +457,7 @@ test('interrupted auto-express trigger rebuilds its missed 15-spin award',async(
 });
 
 for (const scenario of [
+  { name: 'standalone paid', payDate: '2026-11-24T19:04:10.180', sumPay: 0.10, balance: 1000, resolved: true, standalone: true },
   { name: 'paid', payDate: '2026-11-24T08:00:00Z', sumPay: 0, balance: 1000.80, resolved: true },
   { name: 'unpaid', payDate: '', sumPay: 1.8, balance: 999, resolved: true },
   { name: 'missing unpaid amount', payDate: '', sumPay: 0, balance: 999, resolved: false },
@@ -465,11 +466,11 @@ for (const scenario of [
   test('PAY timeout recovery: ' + scenario.name, async () => {
     mergeRuntimeConfig({sessionApiBaseUrl:'https://example.invalid'});
     const service = new SessionApiService();
-    const context = {token:'fixture', playerId:'pay-recovery-' + scenario.name, gameId:'khiradmandi-makor', initSource:'postMessage'};
+    const context = {token:'fixture', playerId:'pay-recovery-' + scenario.name, gameId:'khiradmandi-makor', initSource:'postMessage', ...(scenario.standalone ? {mode:'standalone'} : {})};
     const idCard = 'timeout-card';
     const requestId = 'timeout-pay';
     const grid = {A:[3,3,3,4,5], B:[6,7,8,9,10], C:[11,12,8,1,2]};
-    const spinResult = {idCard, WinSum:1.8, grid, creditedToBalance:false};
+    const spinResult = {idCard, WinSum:scenario.standalone ? 0.20 : 1.8, grid, creditedToBalance:false};
     const remoteCard = scenario.card ?? idCard;
     const gameState = {
       SpinResult:{idCard:remoteCard, LineSum:'1', Lines:'5', WasDouble:'0', Number:'7'},
@@ -480,8 +481,8 @@ for (const scenario of [
     };
     const originalFetch = globalThis.fetch;
     try {
-      stateRecoveryService.saveRound({idCard,spinResult,grid,currentWinSum:1.8,operationStatus:'WAITING_FOR_COLLECT'},context);
-      stateRecoveryService.rememberPendingRequest({requestId,methodName:'/pay',idCard},context);
+      stateRecoveryService.saveRound({idCard,spinResult,grid,currentWinSum:spinResult.WinSum,operationStatus:'WAITING_FOR_COLLECT'},context);
+      stateRecoveryService.rememberPendingRequest({requestId,methodName:'/pay',idCard,displayBalanceBeforePay:scenario.standalone ? 995.50 : undefined},context);
       const requests = [];
       globalThis.fetch = async url => {
         const path = new URL(url).pathname;
@@ -493,7 +494,18 @@ for (const scenario of [
       const result = await service.initSession(context);
       assert.equal(result.player.balance,scenario.balance);
       assert.equal(result.recoveringPayment,true);
-      assert.equal(result.paymentRecovered,scenario.name === 'paid');
+      assert.equal(result.paymentRecovered,scenario.resolved && Boolean(scenario.payDate));
+      if (scenario.standalone) {
+        const {resolveExitPaidBalance} = await import('../src/services/doubleExitService.js');
+        assert.deepEqual(result.recoveredDisplayPayment,{payout:0.10,balanceBeforePay:995.50});
+        assert.equal(resolveExitPaidBalance({
+          frontendWallet:true,
+          currentBalance:result.recoveredDisplayPayment.balanceBeforePay,
+          payout:result.recoveredDisplayPayment.payout,
+        }),995.60);
+        assert.equal((await service.initSession(context)).recoveredDisplayPayment,null);
+        requests.splice(2);
+      }
       assert.deepEqual(requests,['/init','/freespins']);
       if (!scenario.resolved) {
         assert.equal(result.gameState,null);
@@ -501,8 +513,8 @@ for (const scenario of [
         assert.equal(stateRecoveryService.getLocalState(context).spinResult.WinSum,1.8);
       } else {
         assert.equal(stateRecoveryService.getPendingRequest(context),null);
-        assert.equal(result.gameState.spinResult.creditedToBalance,scenario.name === 'paid');
-        assert.equal(result.gameState.spinResult.WinSum,scenario.name === 'paid' ? 0 : 1.8);
+        assert.equal(result.gameState.spinResult.creditedToBalance,scenario.resolved && Boolean(scenario.payDate));
+        assert.equal(result.gameState.spinResult.WinSum,scenario.resolved && Boolean(scenario.payDate) ? 0 : 1.8);
         if (scenario.name === 'unpaid') assert.equal(stateRecoveryService.getLocalState(context).operationStatus,'WAITING_FOR_COLLECT');
       }
     } finally {
@@ -512,3 +524,20 @@ for (const scenario of [
     }
   });
 }
+
+test('embedded Game 3 keeps /init balance when the currency is in NameValute', async () => {
+  mergeRuntimeConfig({sessionApiBaseUrl:'https://example.invalid'});
+  const context = {token:'fixture', playerId:'game-3-init-wallet', gameId:'khiradmandi-makor', mode:'embedded', initSource:'postMessage'};
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async url => {
+      assert.equal(new URL(url).pathname,'/init');
+      return Response.json({sessionId:'game-3-session', balance:'995.70', NameValute:'TJS'});
+    };
+    const result = await new SessionApiService().initSession(context);
+    assert.equal(result.player.balance,995.70);
+    assert.equal(result.player.currency,'TJS');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

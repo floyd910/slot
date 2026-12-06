@@ -810,6 +810,14 @@ export function useGameController(selectedGameId, gameDefinition = null) {
       if (session.language) {
         window.dispatchEvent(new CustomEvent(PARTNER_LANGUAGE_EVENT, { detail: session.language }));
       }
+      if (session.recoveredDisplayPayment) {
+        const { payout, balanceBeforePay } = session.recoveredDisplayPayment;
+        standalonePageBalance = resolveExitPaidBalance({
+          frontendWallet: true,
+          currentBalance: balanceBeforePay ?? standalonePageBalance,
+          payout,
+        });
+      }
       const sessionPlayer = {
         ...session.player,
         balance:session.freeSpinDisplayBalance ?? (usesStandaloneDemoWallet(context)
