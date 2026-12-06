@@ -28,6 +28,23 @@ test('restored free-spin controls show the remaining count and stay usable in ei
    if (revealComplete) assert.match(html,/16[.,]65/);
    else { assert.doesNotMatch(html,/16[.,]65/); assert.match(html,/0[.,]00/); }
   }
+  const renderFooter = (props) => renderToStaticMarkup(
+   React.createElement(LanguageProvider, null, React.createElement(BottomBar, {
+    player: { balance: 100 }, stake: 2, selectedCombination: { groups: [[]] },
+    revealComplete: true, ...props,
+   })),
+  );
+  const recoveredPayment = renderFooter({
+   freeSpinsWinTotal: 0, freeSpinsLeft: 0, spinResult: { WinSum: 6, creditedToBalance: true },
+  });
+  assert.match(recoveredPayment, /winning-metric__title">ВЫИГРЫШ</);
+  assert.match(recoveredPayment, /bottom-bar-metric__value"><span>0[.,]00</);
+
+  const recoveredWin = renderFooter({
+   spinResult: { WinSum: 6 }, lineWins: [{ lineId: 1, coefficient: 3 }],
+  });
+  assert.match(recoveredWin, /bottom-bar-metric__value"><span>6[.,]00</);
+
   const prompt=renderToStaticMarkup(React.createElement(LanguageProvider,null,React.createElement(Prompt,{count:7,paidTotal:12.5})));
   assert.match(prompt,/7/);
   assert.match(prompt,/12.50/);

@@ -44,7 +44,9 @@ export default function BottomBar(inputProps) {
     (props.freeSpinRoundStarted ||
       isFreeSpinResultForWinDisplay ||
       Number(props.freeSpinsLeft ?? 0) <= 0);
-  const winLabel = t(showFreeSpinsTotal ? "totalWinning" : "win");
+  const showTotalLabel = showFreeSpinsTotal &&
+    (props.freeSpinRoundStarted || isFreeSpinResultForWinDisplay || Number(props.freeSpinsWinTotal) > 0);
+  const winLabel = t(showTotalLabel ? "totalWinning" : "win");
   // Retain the last visually completed total while the next board is concealed/revealing.
   // A recovered or newly received series total must not bypass the reveal gate.
   const revealedFreeSpinsTotal = useRef(
@@ -63,7 +65,8 @@ export default function BottomBar(inputProps) {
       ? visibleFreeSpinsTotal
       : (props.revealComplete === false ? 0 : ticketWinAmount),
   );
-  const confirmedLineWins = (props.lineWins ?? []).map((line) => ({
+  const revealedLineWins = props.revealComplete === false ? [] : (props.lineWins ?? []);
+  const confirmedLineWins = revealedLineWins.map((line) => ({
     ...line,
     totalWin: getConfirmedLineWinAmount(line, props.stake),
   })).filter((line) => line.totalWin > 0);
@@ -77,9 +80,6 @@ export default function BottomBar(inputProps) {
   const activeWinDetail = activeLineWin
     ? `${lineWord} ${activeLineWin.lineId} — ${formatMoney(activeLineWin.totalWin)} ${currency}`.trim()
     : "";
-  const activeWinValue = props.revealComplete !== false && confirmedLineWins.length > 0 && !activeLineWin
-    ? formatMoney(0)
-    : currentWin;
   useEffect(() => setShowAllLineWins(false), [props.spinResult?.idCard]);
   const normalSpinWinAmount = getTicketWinAmount(props.spinResult, null);
   const isFreeSpinResult =
@@ -102,7 +102,7 @@ export default function BottomBar(inputProps) {
       <div className="footer-block footer-block-desktop">
         <BottomBarMetric title={t("balance")} value={balance} />
         <BottomBarMetric title={t("purchaseAmount")} value={totalPurchase} />
-        <WinningMetric title={activeWinTitle} detail={activeWinDetail} value={activeWinValue} totalTitle={t("totalWinning")}
+        <WinningMetric title={activeWinTitle} detail={activeWinDetail} value={currentWin} totalTitle={t("totalWinning")}
           totalValue={`${currentWin} ${currency}`.trim()} showTotal={false}
           lineWins={confirmedLineWins} lineWord={lineWord} currency={currency}
           open={showAllLineWins} onToggle={() => setShowAllLineWins((value) => !value)} />
@@ -171,7 +171,7 @@ export default function BottomBar(inputProps) {
             label={t("info")}
             onClick={props.onInfo}
           />
-          <WinningMetric title={activeWinTitle} detail={activeWinDetail} value={activeWinValue} totalTitle={t("totalWinning")}
+          <WinningMetric title={activeWinTitle} detail={activeWinDetail} value={currentWin} totalTitle={t("totalWinning")}
             totalValue={`${currentWin} ${currency}`.trim()} showTotal={false}
             lineWins={confirmedLineWins} lineWord={lineWord} currency={currency}
             open={showAllLineWins} onToggle={() => setShowAllLineWins((value) => !value)} />
@@ -238,7 +238,7 @@ export default function BottomBar(inputProps) {
           label={t("info")}
           onClick={props.onInfo}
         />
-        <WinningMetric title={activeWinTitle} detail={activeWinDetail} value={activeWinValue} totalTitle={t("totalWinning")}
+        <WinningMetric title={activeWinTitle} detail={activeWinDetail} value={currentWin} totalTitle={t("totalWinning")}
           totalValue={`${currentWin} ${currency}`.trim()} showTotal={false}
           lineWins={confirmedLineWins} lineWord={lineWord} currency={currency}
           open={showAllLineWins} onToggle={() => setShowAllLineWins((value) => !value)} />
