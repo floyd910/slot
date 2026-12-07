@@ -21,12 +21,14 @@ const snapshot = value => {
 };
 export const freeSpinSeries = {
  holdDisplayBalance(context,balance,{subtractPaid=false}={}) {
+  if(context.mode === "embedded")return;
   const value=read(context);
   if(!value || value.balanceHold || !Number.isFinite(balance))return;
   const paidMinor=(value.payments ?? []).filter(card=>card.paid).reduce((sum,card)=>sum+card.winMinor,0);
   save(context,{...value,balanceHold:{baseMinor:Math.max(0,Math.round(balance*100)-(subtractPaid?paidMinor:0)),released:false}});
  },
  getHeldDisplayBalance(context) {
+  if(context.mode === "embedded")return null;
   const hold=read(context)?.balanceHold;
   return hold && !hold.released ? hold.baseMinor/100 : null;
  },
@@ -36,6 +38,7 @@ export const freeSpinSeries = {
   save(context,{...value,balanceHold:{...value.balanceHold,confirmedMinor:Math.round(balance*100)}});
  },
  releaseDisplayBalance(context,{backendManagedWallet=false,fallbackBalance}={}) {
+  if(context.mode === "embedded")return null;
   const value=read(context),hold=value?.balanceHold;
   if(!hold || hold.released || snapshot(value).freeSpinsLeft>0 ||
      (value.payments ?? []).some(card=>card.winMinor>0 && !card.paid))return null;

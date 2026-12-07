@@ -76,7 +76,7 @@ test("free-spin cards pay sequentially at zero balance and recover before contin
       };
       frameApi.spin = async params => {
         assert.equal(params.isFreeSpin, true);
-        assert.equal(live.current.player.balance, 0, 'paid cards must not increase the displayed balance mid-series');
+        assert.equal(live.current.player.balance, standalone || zeroWins ? 0 : spins * 1.25);
         assert.ok(freeSpinSeries.getPayments(context).every(card => card.paid));
         spins++; played++;
         events.push("spin" + spins);
@@ -174,7 +174,7 @@ test("free-spin cards pay sequentially at zero balance and recover before contin
         }, { spinResult: result, grid: f.live.current.grid }, { balance: zeroWins ? 0 : 1.25 }, pending), true);
         assert.equal(recovery.getPendingRequest(f.context), null);
         Object.assign(f.live.current, {
-          roundRecoveryBlocked: false, player: { balance: 0, currency: "USD" }, spinResult: result,
+          roundRecoveryBlocked: false, player: { balance: zeroWins ? 0 : 1.25, currency: "USD" }, spinResult: result,
         });
         await f.actions.startFreeSpinRun();
         assert.equal(f.spins, 2);
@@ -185,7 +185,7 @@ test("free-spin cards pay sequentially at zero balance and recover before contin
       });
     }
 
-    await t.test("balance refresh preserves the hold until completion", async () => {
+    await t.test("embedded balance refresh shows confirmed credits immediately", async () => {
       const f=fixture("held-refresh");
       freeSpinSeries.holdDisplayBalance(f.context,0);
       freeSpinSeries.recordResult(f.context,{idCard:"refresh-win",WinSum:1.25},true);
@@ -198,7 +198,7 @@ test("free-spin cards pay sequentially at zero balance and recover before contin
       };
       const wallet=await f.actions.refreshBalance();
       assert.equal(wallet.balance,1.25);
-      assert.equal(f.live.current.player.balance,0);
+      assert.equal(f.live.current.player.balance,1.25);
       await f.actions.settleFreeSpinWins();
       assert.equal(f.live.current.player.balance,1.25);
       assert.equal(f.summaries[0].totalWin,"1.25");
@@ -223,7 +223,7 @@ test("free-spin cards pay sequentially at zero balance and recover before contin
           Object.fromEntries([1, 2, 3, 4, 5].map(column => ["Slot" + row + column, "1"]))])),
       };
       globalThis.fetch = async url => {
-        if (url.endsWith("/init")) return new Response(JSON.stringify({ sessionId: "reopened", gameState: card }));
+        if (url.endsWith("/init")) return new Response(JSON.stringify({ sessionId: "reopened", balance: 1.25, currency: "USD", gameState: card }));
         if (url.endsWith("/balance")) return new Response(JSON.stringify({ balance: 1.25, currency: "USD", playerId: f.context.playerId }));
         assert.ok(url.endsWith("/freespins"));
         return new Response(JSON.stringify({ CountFreeSpin: "14" }));
@@ -231,14 +231,14 @@ test("free-spin cards pay sequentially at zero balance and recover before contin
       const session = await new SessionApiService().initSession(f.context);
       assert.equal(session.freeSpinsLeft, 1);
       assert.equal(session.player.balance, 1.25, 'server wallet stays authoritative');
-      assert.equal(session.freeSpinDisplayBalance, 0, 'reopening restores the held display balance');
+      assert.equal(session.freeSpinDisplayBalance, null, 'embedded recovery must use the confirmed wallet balance');
       assert.equal(session.freeSpinsWinTotal, 1.25);
       assert.equal(session.freeSpinsPaidTotal, 1.25);
       assert.equal(session.gameState.spinResult.creditedToBalance, true);
       assert.equal(freeSpinSeries.getPayments(f.context)[0].paid, true);
       assert.equal(recovery.getPendingRequest(f.context), null);
       Object.assign(f.live.current, {
-        roundRecoveryBlocked:false, player:{...session.player,balance:session.freeSpinDisplayBalance},
+        roundRecoveryBlocked:false, player:session.player,
         spinResult:session.gameState.spinResult,freeSpinsLeft:session.freeSpinsLeft,
         freeSpinsWinTotal:session.freeSpinsWinTotal,
       });

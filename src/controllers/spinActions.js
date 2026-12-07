@@ -412,8 +412,8 @@ export const createSpinActions = ({
       const seriesWin = isFreeSpin || getAwardedFreeSpinCount(result) > 0
         ? freeSpinSeries.read(context)?.freeSpinsWinTotal ?? null : null;
 
-      if (backendManagedWallet && !isFreeSpin) {
-        const wallet = result.balance == null
+      if (backendManagedWallet && (!isFreeSpin || context.mode === "embedded")) {
+        const wallet = !isFreeSpin && result.balance == null
           ? await refreshBalance({ duringOperation: true }).catch(() => null)
           : null;
         if (wallet) {
@@ -741,7 +741,9 @@ export const createSpinActions = ({
     const task=(async()=>{
       try {
         const settled=await settleFreeSpinSeries({context,pay:params=>frameApi.pay(params),requestId:()=>buildRequestId("free-spin-pay"),keepalive});
-        const balance=freeSpinSeries.getHeldDisplayBalance(context) ?? state.player?.balance;
+        const balance = context.mode === "embedded" && Number.isFinite(settled.balance)
+          ? settled.balance
+          : freeSpinSeries.getHeldDisplayBalance(context) ?? liveSpinStateRef.current.player?.balance;
         const nextPlayer=state.player ? {...state.player,balance:balance ?? state.player.balance} : null;
         setPlayer(nextPlayer);
         setFreeSpinsPaidTotal(settled.paidTotal);
