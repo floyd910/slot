@@ -1,3 +1,4 @@
+import { formatBalance } from "../../utils/formatBalance.js";
 import { useEffect, useRef, useState } from "react";
 import "./BottomBar.css";
 import { useLanguage } from "../../i18n.jsx";
@@ -23,7 +24,7 @@ export default function BottomBar(inputProps) {
       props.primaryActionCollectsWin && props.revealComplete !== false,
     toggleLanguage,
   }).map(control => freeSpinControlsLocked ? { ...control, disabled: true } : control);
-  const balance = formatMoney(props.player?.balance);
+  const balance = formatBalance(props.player?.balance);
   const totalPurchase = formatMoney(props.totalPurchase);
   const ticketWinAmount = getTicketWinAmount(
     props.spinResult,

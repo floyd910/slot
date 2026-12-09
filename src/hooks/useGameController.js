@@ -1332,24 +1332,32 @@ export function useGameController(selectedGameId, gameDefinition = null) {
     return () => window.clearTimeout(timer);
   }, [freeSpinSummary]);
 
+  const canIncreaseWager = (nextStake, lines) =>
+    !player || testMode ||
+    Number((nextStake * lines).toFixed(2)) <= Number(player.balance);
+
   const cycleStake = (direction) => {
     if (paytableControlsLocked) return;
+    const allowedStakes = stakeOptions;
+    const nextStake = direction < 0
+      ? allowedStakes.filter((option) => option < stake).pop()
+      : allowedStakes.find((option) => option > stake);
+    if (nextStake == null) return;
+    if (direction > 0 && !canIncreaseWager(nextStake, selectedCombination?.groups.length ?? 0)) return;
     emitSound("amount");
-    const index = stakeOptions.indexOf(stake);
-    const nextIndex =
-      (index + direction + stakeOptions.length) % stakeOptions.length;
-    setStake(stakeOptions[nextIndex]);
+    setStake(nextStake);
   };
 
   const cycleCombination = (direction) => {
     if (isFruitsGame || paytableControlsLocked || !combinations.length) return;
-    emitSound("buttonPress");
     const index = combinations.findIndex(
       (item) => String(item.id) === String(selectedCombinationId),
     );
-    const nextIndex =
-      (index + direction + combinations.length) % combinations.length;
-    setSelectedCombinationId(combinations[nextIndex].id);
+    const nextCombination = combinations[index + direction];
+    if (!nextCombination) return;
+    if (direction > 0 && !canIncreaseWager(stake, nextCombination.groups.length)) return;
+    emitSound("buttonPress");
+    setSelectedCombinationId(nextCombination.id);
   };
 
   const selectCombination = (comboId) => {

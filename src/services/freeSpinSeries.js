@@ -1,3 +1,4 @@
+import { formatBalance } from "../utils/formatBalance.js";
 import {resolveApiGameId} from '../api/gameApiIds.js';
 import {getAwardedFreeSpinCount} from '../utils/freeSpins.js';
 const memory = new Map();
@@ -25,7 +26,7 @@ export const freeSpinSeries = {
   const value=read(context);
   if(!value || value.balanceHold || !Number.isFinite(balance))return;
   const paidMinor=(value.payments ?? []).filter(card=>card.paid).reduce((sum,card)=>sum+card.winMinor,0);
-  save(context,{...value,balanceHold:{baseMinor:Math.max(0,Math.round(balance*100)-(subtractPaid?paidMinor:0)),released:false}});
+  save(context,{...value,balanceHold:{baseMinor:Math.max(0,Math.round(Number(formatBalance(balance)) * 100)-(subtractPaid?paidMinor:0)),released:false}});
  },
  getHeldDisplayBalance(context) {
   if(context.mode === "embedded")return null;
@@ -35,7 +36,7 @@ export const freeSpinSeries = {
  rememberConfirmedBalance(context,balance) {
   const value=read(context);
   if(!value?.balanceHold || !Number.isFinite(balance))return;
-  save(context,{...value,balanceHold:{...value.balanceHold,confirmedMinor:Math.round(balance*100)}});
+  save(context,{...value,balanceHold:{...value.balanceHold,confirmedMinor:Math.round(Number(formatBalance(balance)) * 100)}});
  },
  releaseDisplayBalance(context,{backendManagedWallet=false,fallbackBalance}={}) {
   if(context.mode === "embedded")return null;

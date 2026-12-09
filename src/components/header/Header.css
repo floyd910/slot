@@ -587,3 +587,80 @@ header.header--doubling-active {
   }
 }
 /* The logo stays above the header surface; the view tooltip owns the top layer. */
+
+.game-header .header-btns > .view-changer {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid #9b68ed;
+  border-radius: 8px;
+  background: linear-gradient(#302054, #1b1039);
+  box-shadow: inset 0 0 7px #6d3db477;
+  color: #fff;
+  font: 600 11px/1.12 Roboto, sans-serif;
+}
+
+.game-header .header-btns > .view-changer:hover:not(:disabled),
+.game-header .header-btns > .view-changer.active {
+  border-color: #e3c4ff;
+  background: linear-gradient(#722ceb, #4d17b7);
+  box-shadow: 0 0 10px #9d55ff, inset 0 0 6px #e3c4ff99;
+  color: #fff;
+}
+
+.game-header .header-btns > .view-changer:active:not(:disabled) {
+  border-color: #a472f1;
+  background: linear-gradient(#29134e, #3c187b);
+  box-shadow: inset 0 2px 6px #140629;
+  color: #e7d6ff;
+}
+
+@media (max-width: 600px) {
+  .game-header .header-btns > .view-changer {
+    max-width: 86px;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 1025px) {
+  .game-header {
+    height: 56px;
+    padding-block: 0;
+  }
+
+  .game-header .header-btns {
+    gap: 12px;
+  }
+
+  .game-header .header-btns > .view-changer {
+    min-width: 180px;
+    height: 40px;
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+
+  .configured-game .frame-app:not(.doubling-active) .game_area {
+    margin-top: 56px;
+    height: calc(var(--app-viewport-height) - 56px);
+  }
+}
+
+@media (max-width: 380px) {
+  .game-header {
+    padding-inline: 4px;
+  }
+
+  .game-header .header-left,
+  .game-header .header-btns {
+    gap: 3px;
+  }
+
+  .game-header .header-btns > .view-changer {
+    max-width: 72px;
+    padding-inline: 3px;
+    font-size: 10px;
+  }
+}

@@ -1,3 +1,4 @@
+import PaytableClose from "../paytable/PaytableClose.jsx";
 import { resolveLocalizedAsset, SLOT_CHOOSER_BACKGROUND_SRC } from "../../config/gameAssets.js";
 import { getStartupPresentation } from "../../viewModels/startupPresentation.js";
 import "./GameShell.css";
@@ -218,6 +219,7 @@ export default function GameShell({ controller, game, onBackToSlots }) {
 
         {showInlineView2Paytable ? (
           <section className="view2-info-inline" aria-label="View 2 payouts">
+            <PaytableClose onClose={() => actions.setShowPaytable(false)} />
             {state.paytableStatus === "loading" && !isLanguageChanging && (
               <div className="info-paytable-state">{t("loading")}</div>
             )}
@@ -237,7 +239,6 @@ export default function GameShell({ controller, game, onBackToSlots }) {
                   symbolImageOverrides={game.assets.view2Info?.symbolImageOverrides}
                   hiddenPayoutSymbols={game.assets.view2Info?.hiddenPayoutSymbols}
                   hiddenSymbolTiles={game.assets.view2Info?.hiddenSymbolTiles}
-                  onClose={() => actions.setShowPaytable(false)}
                 />
               )}
           </section>

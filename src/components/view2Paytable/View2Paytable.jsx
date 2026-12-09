@@ -123,7 +123,6 @@ export default function View2Paytable({
   symbolImageOverrides = {},
   hiddenPayoutSymbols = [],
   hiddenSymbolTiles = [],
-  onClose,
 }) {
   const { t } = useLanguage();
   const copy = VIEW2_COPY[language] ?? VIEW2_COPY.ru;
@@ -149,18 +148,6 @@ export default function View2Paytable({
   return (
     <View2SymbolAssetsContext.Provider value={{ symbolAssets, imageOverrides: symbolImageOverrides, hiddenSymbolTiles, gameId }}>
       <div className="view2-info-paytable" aria-label={copy.ariaLabel}>
-        {onClose && (
-          <div className="view2-info-inline__close-wrap">
-            <button
-              className="info-modal__close view2-info-inline__close"
-              onClick={onClose}
-              type="button"
-              aria-label={t("close")}
-            >
-              X
-            </button>
-          </div>
-        )}
         {/* 
       <SymbolTile symbol={11} className="--decor --camel" />
       <SymbolTile symbol={1} className="--decor --dice-left-a" />

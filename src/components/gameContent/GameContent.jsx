@@ -194,7 +194,7 @@ export default function GameContent({ controller, game, runtimeState, onActiveWi
                 onActiveWinGroupVisualChange={onActiveWinGroupChange}
                 winLineHighlightMs={
                   ["egypt", "kadima-drevnii"].includes(game.id)
-                    ? 1000
+                    ? 2300
                     : undefined
                 }
                 doublingState={view.hideView1Symbols ? undefined : state.doublingState}

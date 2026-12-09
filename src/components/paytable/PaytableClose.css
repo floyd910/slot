@@ -1,0 +1,68 @@
+.paytable-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  grid-area: 1 / 2;
+  align-self: start;
+  padding: 16px 16px 0 0;
+}
+
+.paytable-toolbar > .paytable-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid #9660e6;
+  border-radius: 10px;
+  background: #171027;
+  color: #fff;
+  cursor: pointer;
+}
+
+.paytable-toolbar > .paytable-close:hover {
+  border-color: #e3c4ff;
+  background: #5218bb;
+  box-shadow: 0 0 10px #9d55ff, inset 0 0 6px #e3c4ff99;
+}
+
+.paytable-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.paytable-toolbar > .paytable-close:active {
+  border-color: #a472f1;
+  background: #321363;
+  box-shadow: inset 0 2px 6px #140629;
+  color: #e7d6ff;
+}
+
+.game_area[data-view2-info="true"] > .view2-info-inline {
+  grid-template-columns: minmax(0, 1264px) 80px;
+  grid-template-rows: auto;
+  align-content: start;
+  column-gap: 16px;
+  padding: 32px 0 0 16px;
+}
+
+.game_area[data-view2-info="true"] .view2-info-inline > :is(.view2-info-paytable, .info-paytable-state) {
+  grid-area: 1 / 1;
+  min-width: 0;
+  top: 0;
+}
+
+@media (max-width: 760px) {
+  .game_area[data-view2-info="true"] > .view2-info-inline {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+
+  .game_area[data-view2-info="true"] > .view2-info-inline {
+    column-gap: 8px;
+    padding-inline-start: 8px;
+  }
+
+  .paytable-toolbar {
+    padding-right: 8px;
+  }
+}
