@@ -95,11 +95,11 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       if (!area || !logo || !center || root.classList.contains("doubling-active")) return;
 
       const desktopViewport = window.matchMedia("(min-width: 1025px)").matches;
-      const desktopView1 = root.classList.contains("view-1") && desktopViewport;
       const fullHeightView2 = root.classList.contains("view-2");
       const frameLandscape = window.matchMedia(
         "(orientation: landscape) and (max-width: 1200px)",
       ).matches;
+      const desktopView1 = root.classList.contains("view-1") && desktopViewport && !frameLandscape;
       const qualityLimitedView2 = fullHeightView2 && !desktopViewport;
       const centeredPortraitView2 = qualityLimitedView2 && window.matchMedia(
         "(orientation: portrait) and (max-width: 1024px)",
@@ -111,6 +111,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       );
       root.dataset.balanceDesktopGrid = String(desktopSurface);
       root.style.removeProperty("--fluid-view2-cell-height");
+      root.style.removeProperty("--landscape-fitted-board-width");
       if (frameLandscape) root.style.removeProperty("--fluid-view2-grid-height");
       const gridEdgeGap = centeredPortraitView2
         ? PORTRAIT_SEQUENCE_GAP
@@ -328,7 +329,18 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       const landscapeView2Scale = frameLandscape && view2WidthScale != null
         ? Math.max(0.05, Math.min(view2WidthScale, availableBoardHeight / fittedBoardHeight) * 0.995)
         : null;
-      const scale = desktopScale ?? landscapeView2Scale ?? view2WidthScale ??
+      const landscapeBoardWidth = Math.max(1, Math.min(
+        areaRect.width * 0.72,
+        (footerTop - mobileTabletLogoTop - 2 * GRID_EDGE_GAP) * 3.2,
+      ));
+      const landscapeView1Scale = frameLandscape && !fullHeightView2
+        ? Math.max(0.05, Math.min(
+            availableBoardHeight / fittedBoardHeight,
+            (areaRect.width - landscapeBoardWidth - 2 * GRID_EDGE_GAP) /
+              Math.max(1, bounds.right - bounds.left - center.getBoundingClientRect().width),
+          ) * 0.995)
+        : null;
+      const scale = desktopScale ?? landscapeView1Scale ?? landscapeView2Scale ?? view2WidthScale ??
         (mobileView2ExactWidth && mobileGridWidth > 0
           ? Math.max(
               0.05,
@@ -341,6 +353,13 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
               availableBoardHeight / fittedBoardHeight,
             ) * 0.995));
       root.style.setProperty("--fluid-content-scale", String(scale));
+      if (frameLandscape) {
+        const maximumView2Width = areaRect.width - 2 * (GRID_EDGE_GAP + VIEW2_WIN_NUMBER_OVERHANG * scale);
+        const fittedWidth = fullHeightView2
+          ? Math.max(1, Math.min(landscapeBoardWidth * 1.3, maximumView2Width))
+          : landscapeBoardWidth;
+        root.style.setProperty("--landscape-fitted-board-width", `${fittedWidth / scale}px`);
+      }
       root.style.setProperty(
         "--fluid-view2-grid-gap",
         `${VIEW2_GRID_GAP / Math.max(0.001, scale)}px`,
