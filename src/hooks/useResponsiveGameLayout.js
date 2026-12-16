@@ -129,15 +129,21 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       root.dataset.centeredPortraitGroup ||= "false";
       let footerTop = getFooterBoundaryTop(root, footer, areaRect.bottom);
       const compactLandscape = areaRect.width > areaRect.height && areaRect.width <= 1280;
-      const logoWidth = qualityLimitedView2
-        ? areaRect.width < VIEW2_FIXED_LOGO_WIDTH
-          ? areaRect.width * 0.95
-          : VIEW2_FIXED_LOGO_WIDTH
-        : compactLandscape
-          ? Math.min(420, areaRect.width * 0.5)
-          : areaRect.width <= 440
-            ? areaRect.width * 0.74
-            : Math.min(440, areaRect.width - GAP * 2);
+      const phoneLandscape = window.matchMedia(
+        "(orientation: landscape) and (max-width: 1024px) and (max-height: 500px)",
+      ).matches;
+      const view2LogoWidth = areaRect.width < VIEW2_FIXED_LOGO_WIDTH
+        ? areaRect.width * 0.95
+        : VIEW2_FIXED_LOGO_WIDTH;
+      const logoWidth = phoneLandscape
+        ? view2LogoWidth / 4
+        : qualityLimitedView2
+          ? view2LogoWidth
+          : compactLandscape
+            ? Math.min(420, areaRect.width * 0.5)
+            : areaRect.width <= 440
+              ? areaRect.width * 0.74
+              : Math.min(440, areaRect.width - GAP * 2);
       const logoHeight = logoWidth * LOGO_RATIO;
       const contentTop = Math.max(GAP, logoHeight - headerHeight + GAP);
       root.dataset.fluidFit = "true";
@@ -164,7 +170,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       root.style.setProperty("--fluid-ticket-offset", "5px");
       root.style.setProperty("--fluid-ticket-grid-correction", "0px");
 
-      if (qualityLimitedView2) {
+      if (qualityLimitedView2 && !phoneLandscape) {
         const desiredLogoTop = mobileTabletLogoTop;
         const logoOffset = desiredLogoTop - logo.getBoundingClientRect().top;
         root.style.setProperty("--fluid-logo-offset-y", `${logoOffset}px`);
@@ -354,7 +360,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
           (mobilePortrait
             ? MOBILE_PORTRAIT_CELL_HEIGHT_BOOST * VIEW2_ROW_COUNT
             : 0);
-        const minimumGridTop = logoBottom + gridEdgeGap;
+        const minimumGridTop = (phoneLandscape ? Math.max(logoBottom, mobileTabletLogoTop) : logoBottom) + gridEdgeGap;
         let qualityFooterGap = VIEW2_FOOTER_GAP;
         if (centeredPortraitView2 && footer) {
           const footerHeight = footer.getBoundingClientRect().height;
@@ -384,7 +390,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         const bottomAnchoredGridTop = footerTop - qualityFooterGap -
           qualityTargetGridHeight;
         const bottomAnchorQualityGroup = false;
-        const desktopGridTopLift = desktopSurface
+        const desktopGridTopLift = desktopSurface && !phoneLandscape
           ? DESKTOP_CELL_HEIGHT_BOOST * VIEW2_ROW_COUNT +
             Math.max(0, DESKTOP_GRID_FOOTER_GAP - GRID_EDGE_GAP)
           : 0;
