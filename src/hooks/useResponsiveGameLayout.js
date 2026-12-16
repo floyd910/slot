@@ -97,6 +97,9 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       const desktopViewport = window.matchMedia("(min-width: 1025px)").matches;
       const desktopView1 = root.classList.contains("view-1") && desktopViewport;
       const fullHeightView2 = root.classList.contains("view-2");
+      const frameLandscape = window.matchMedia(
+        "(orientation: landscape) and (max-width: 1200px)",
+      ).matches;
       const qualityLimitedView2 = fullHeightView2 && !desktopViewport;
       const centeredPortraitView2 = qualityLimitedView2 && window.matchMedia(
         "(orientation: portrait) and (max-width: 1024px)",
@@ -108,6 +111,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       );
       root.dataset.balanceDesktopGrid = String(desktopSurface);
       root.style.removeProperty("--fluid-view2-cell-height");
+      if (frameLandscape) root.style.removeProperty("--fluid-view2-grid-height");
       const gridEdgeGap = centeredPortraitView2
         ? PORTRAIT_SEQUENCE_GAP
         : fullHeightView2
@@ -192,7 +196,8 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       // compact breakpoint transforms that would otherwise pull the grid into
       // the logo layer before the proportional grid fit is calculated.
       let bounds = getBounds(root, center);
-      const requiredGridTop = logo.getBoundingClientRect().bottom + gridEdgeGap;
+      const logoBottom = logo.getBoundingClientRect().bottom;
+      const requiredGridTop = (frameLandscape ? Math.max(logoBottom, mobileTabletLogoTop) : logoBottom) + gridEdgeGap;
       if (bounds && bounds.top < requiredGridTop) {
         resolvedContentTop += Math.ceil(requiredGridTop - bounds.top);
         root.style.setProperty("--fluid-content-top", `${resolvedContentTop}px`);
@@ -320,7 +325,10 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
                 ) * 0.995,
             )
         : null;
-      const scale = desktopScale ?? view2WidthScale ??
+      const landscapeView2Scale = frameLandscape && view2WidthScale != null
+        ? Math.max(0.05, Math.min(view2WidthScale, availableBoardHeight / fittedBoardHeight) * 0.995)
+        : null;
+      const scale = desktopScale ?? landscapeView2Scale ?? view2WidthScale ??
         (mobileView2ExactWidth && mobileGridWidth > 0
           ? Math.max(
               0.05,
@@ -337,7 +345,16 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         "--fluid-view2-grid-gap",
         `${VIEW2_GRID_GAP / Math.max(0.001, scale)}px`,
       );
-      if (fullHeightView2) {
+      if (frameLandscape && fullHeightView2 && isVisible(footer)) {
+        const fittedBounds = getBounds(root, center);
+        if (fittedBounds) {
+          const footerGap = footer.getBoundingClientRect().top - fittedBounds.bottom;
+          resolvedContentTop += Math.max(0, footerGap - gridEdgeGap);
+          root.style.setProperty("--fluid-content-top", `${resolvedContentTop}px`);
+          root.style.setProperty("--header-content-start", `${resolvedContentTop}px`);
+        }
+      }
+      if (fullHeightView2 && !frameLandscape) {
         // Width continues to control the uniform composition scale. Stretch
         // only the three reel rows vertically so their rendered box always
         // spans the measured logo-to-footer space with a 10px gap at both
@@ -591,10 +608,12 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         (target.nodeType === 1 ? target : target.parentElement)?.closest(".payouts"))) scheduleFit();
     });
     mountObserver.observe(root, { childList: true, subtree: true });
-    const observer = new ResizeObserver(fit);
-    [root, root.parentElement?.querySelector("header"), root.querySelector(".game_area"), root.querySelector(".header_img")]
+    const observer = new ResizeObserver(scheduleFit);
+    [root, root.parentElement?.querySelector("header"), root.querySelector(".game_area"), root.querySelector(".header_img"), getFooter(root)]
       .filter(Boolean).forEach((element) => observer.observe(element));
     window.addEventListener("resize", fit, { passive: true });
+    window.visualViewport?.addEventListener("resize", scheduleFit, { passive: true });
+    window.screen.orientation?.addEventListener?.("change", scheduleFit);
     document.addEventListener("fullscreenchange", fit);
 
     return () => {
@@ -603,6 +622,8 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       observer.disconnect();
       mountObserver?.disconnect();
       window.removeEventListener("resize", fit);
+      window.visualViewport?.removeEventListener("resize", scheduleFit);
+      window.screen.orientation?.removeEventListener?.("change", scheduleFit);
       document.removeEventListener("fullscreenchange", fit);
     };
   }, [rootRef, layoutMode]);

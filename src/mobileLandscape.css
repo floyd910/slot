@@ -1,0 +1,157 @@
+@media (orientation: landscape) and (max-width: 1200px) {
+  .app-root .configured-game {
+    --landscape-viewport: var(--app-viewport-height, 100vh);
+    box-sizing: border-box;
+    width: min(100%, var(--app-viewport-width, 100%));
+    height: var(--landscape-viewport);
+    overflow: hidden;
+  }
+
+  @supports (height: 100dvh) {
+    .app-root .configured-game {
+      --landscape-viewport: var(--app-viewport-height, 100dvh);
+    }
+  }
+
+  .app-root .configured-game .frame-app {
+    height: var(--landscape-viewport);
+  }
+
+  .app-root .configured-game .frame-app:not(.doubling-active) .game_area {
+    margin-top: var(--game-header-height, 48px);
+    margin-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    height: calc(var(--landscape-viewport) - var(--game-header-height, 48px));
+  }
+
+  .app-root .configured-game .game-main-layout {
+    height: 100%;
+  }
+
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
+    .game-main-layout > .frame-content {
+    margin-top: 0 !important;
+  }
+
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
+    .game_area :is(.main-container__center, .lottery-grid--view2, .lottery-grid-view2) {
+    height: max-content !important;
+  }
+
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
+    .game_area .lottery-grid-view2 {
+    grid-template-rows: repeat(3, max-content) !important;
+    align-content: start !important;
+  }
+
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
+    .game_area .lottery-grid-view2 > .lottery-grid-view2-cell {
+    height: var(--view2-cell-height, 156px) !important;
+  }
+
+  .app-root .configured-game .bottom-bar :is(.spin-draw-button, .auto-express-button, .take-money, .double-scene-pick-button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-root .configured-game .bottom-bar .bottom-bar-stepper__button {
+    --stepper-button-width: 32px;
+    flex: 0 0 var(--stepper-button-width);
+    width: var(--stepper-button-width);
+    min-width: var(--stepper-button-width);
+    min-height: 44px;
+  }
+
+  .app-root .configured-game .bottom-bar .information-button {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-root .configured-game .bottom-bar .bottom-bar-metric__title {
+    min-width: 0;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1200px) and (max-height: 500px) {
+  .app-root .configured-game .bottom-bar :is(.footer-block-tablet, .footer-block-mobile) {
+    display: none;
+  }
+
+  .app-root .configured-game .bottom-bar .footer-block-desktop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    container-type: inline-size;
+  }
+
+  .app-root .configured-game .footer-block-desktop > :is(.bottom-bar-metric, .winning-metric-wrap) {
+    flex: 1 1 42px;
+    width: auto;
+    min-width: 42px;
+    max-width: none;
+  }
+
+  .app-root .configured-game .footer-block-desktop > :is(.bottom-bar-stepper, .tablet-double-offer, .footer-free-spins) {
+    flex: 1 1 114px;
+    min-width: 114px;
+  }
+
+  .app-root .configured-game .footer-block-desktop .bottom-bar-stepper__control {
+    box-sizing: border-box;
+    height: 46px;
+    min-height: 46px;
+    --stepper-control-gap: 0px;
+  }
+
+  .app-root .configured-game .footer-block-desktop .bottom-bar-stepper__value {
+    min-width: 22px;
+    font-size: clamp(10px, 2.3cqw, 14px);
+  }
+
+  .app-root .configured-game .footer-block-desktop :is(.bottom-bar-metric__title, .bottom-bar-stepper__title) {
+    font-size: clamp(7px, 1.45cqw, 10px);
+    line-height: 1.15;
+    min-height: 2.3em;
+    margin: 0 0 2px;
+    letter-spacing: 0;
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .app-root .configured-game .footer-block-desktop .bottom-bar-metric__value {
+    box-sizing: border-box;
+    height: 46px;
+    min-height: 46px;
+    font-size: clamp(8px, 1.7cqw, 12px);
+    letter-spacing: 0;
+  }
+
+  .app-root .configured-game .footer-block-desktop :is(.basic-button__label, .take-money__title, .information-button span) {
+    font-size: clamp(7px, 1.4cqw, 10px);
+    line-height: 1.15;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+
+  .app-root .configured-game .footer-block-desktop :is(.spin-draw-button, .take-money, .auto-express-button) {
+    flex: 1 1 48px;
+    min-width: 48px;
+    padding-inline: 2px;
+  }
+
+  .app-root .configured-game .footer-block-desktop .information-button {
+    position: static;
+    flex: 0 0 44px;
+    justify-content: center;
+    padding: 0 2px;
+  }
+
+  .app-root .configured-game .footer-block-desktop .information-button svg {
+    display: none;
+  }
+}

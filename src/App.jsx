@@ -2,6 +2,8 @@ import { SLOT_CHOOSER_BACKGROUND_SRC } from "./config/gameAssets.js";
 import { Suspense, lazy } from "react";
 import StartupLoader from "./components/startupLoader/StartupLoader.jsx";
 import { useSlotApp } from "./hooks/useSlotApp.js";
+import { useMobileGameOrientation } from "./hooks/useMobileGameOrientation.js";
+import "./mobileLandscape.css";
 
 const loadSlotChooser = () => import("./components/slotChooser/SlotChooser.jsx");
 const SlotChooser = lazy(loadSlotChooser);
@@ -10,6 +12,9 @@ const SelectedSlotGame = lazy(loadSelectedSlotGame);
 
 export default function App() {
   const slotApp = useSlotApp({ loadSelectedSlotGame, loadSlotChooser });
+  const requestLandscape = useMobileGameOrientation(
+    Boolean(slotApp.selectedSlotId || slotApp.pendingSlotId),
+  );
   const query = new URLSearchParams(window.location.search);
   const isDirectGameRoute =
     /^#\/games\/[^/?#]+$/.test(window.location.hash) ||
@@ -33,7 +38,11 @@ export default function App() {
               slotApp.slotChooserInteractive && slotApp.chooserAssetsReady
             }
               activeRounds={slotApp.activeRounds}
-              onSelectSlot={slotApp.openSlot}
+              onSelectSlot={(slot) => {
+                if (slot.status !== "ready" || !slotApp.slotChooserInteractive) return;
+                void requestLandscape();
+                void slotApp.openSlot(slot);
+              }}
             />
           </Suspense>
         </div>
