@@ -1339,11 +1339,14 @@ export function useGameController(selectedGameId, gameDefinition = null) {
   const cycleStake = (direction) => {
     if (paytableControlsLocked) return;
     const allowedStakes = stakeOptions;
+    const lines = selectedCombination?.groups.length ?? 0;
     const nextStake = direction < 0
       ? allowedStakes.filter((option) => option < stake).pop()
-      : allowedStakes.find((option) => option > stake);
-    if (nextStake == null) return;
-    if (direction > 0 && !canIncreaseWager(nextStake, selectedCombination?.groups.length ?? 0)) return;
+        ?? allowedStakes.filter((option) => canIncreaseWager(option, lines)).pop()
+      : allowedStakes.find((option) => option > stake && canIncreaseWager(option, lines))
+        ?? allowedStakes[0];
+    if (nextStake == null || nextStake === stake) return;
+    if (nextStake > stake && !canIncreaseWager(nextStake, lines)) return;
     emitSound("amount");
     setStake(nextStake);
   };
@@ -1353,9 +1356,15 @@ export function useGameController(selectedGameId, gameDefinition = null) {
     const index = combinations.findIndex(
       (item) => String(item.id) === String(selectedCombinationId),
     );
-    const nextCombination = combinations[index + direction];
-    if (!nextCombination) return;
-    if (direction > 0 && !canIncreaseWager(stake, nextCombination.groups.length)) return;
+    const currentCombination = combinations[index];
+    const nextCombination = direction < 0
+      ? combinations[index - 1]
+        ?? combinations.filter((item) => canIncreaseWager(stake, item.groups.length)).pop()
+      : combinations.slice(index + 1).find((item) => canIncreaseWager(stake, item.groups.length))
+        ?? combinations[0];
+    if (!nextCombination || nextCombination === currentCombination) return;
+    if (nextCombination.groups.length > (currentCombination?.groups.length ?? 0) &&
+        !canIncreaseWager(stake, nextCombination.groups.length)) return;
     emitSound("buttonPress");
     setSelectedCombinationId(nextCombination.id);
   };

@@ -112,7 +112,10 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       root.dataset.balanceDesktopGrid = String(desktopSurface);
       root.style.removeProperty("--fluid-view2-cell-height");
       root.style.removeProperty("--landscape-fitted-board-width");
-      if (frameLandscape) root.style.removeProperty("--fluid-view2-grid-height");
+      if (frameLandscape) {
+        root.style.removeProperty("--fluid-view2-grid-height");
+        root.style.setProperty("--fluid-view2-grid-gap", `${VIEW2_GRID_GAP}px`);
+      }
       const gridEdgeGap = centeredPortraitView2
         ? PORTRAIT_SEQUENCE_GAP
         : fullHeightView2
@@ -127,6 +130,11 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         root.style.setProperty(`--desktop-view1-${name}-zoom`, "1");
       }
       const areaRect = area.getBoundingClientRect();
+      const landscapeContent = frameLandscape && root.querySelector(".frame-content");
+      const landscapeInsets = landscapeContent ? getComputedStyle(landscapeContent) : null;
+      const landscapeWidth = areaRect.width -
+        (parseFloat(landscapeInsets?.paddingLeft) || 0) -
+        (parseFloat(landscapeInsets?.paddingRight) || 0);
       const mobileTabletLogoTop = header?.getBoundingClientRect().bottom ??
         areaRect.top;
       root.style.setProperty("--mobile-group-center-offset", "0px");
@@ -186,6 +194,10 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       root.style.setProperty("--header-content-start", `${resolvedContentTop}px`);
 
       const activeGrid = center.querySelector(".preloaded-grid-view--active .lottery-grid");
+      const landscapeReels = frameLandscape && fullHeightView2
+        ? activeGrid?.querySelector(".lottery-grid-view2")
+        : null;
+      const naturalReelBounds = landscapeReels?.getBoundingClientRect();
       const activeGridRect = activeGrid?.getBoundingClientRect();
       const centerRect = center.getBoundingClientRect();
       const ticketGridCorrection = activeGridRect
@@ -330,13 +342,13 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         ? Math.max(0.05, Math.min(view2WidthScale, availableBoardHeight / fittedBoardHeight) * 0.995)
         : null;
       const landscapeBoardWidth = Math.max(1, Math.min(
-        areaRect.width * 0.72,
+        landscapeWidth * 0.72,
         (footerTop - mobileTabletLogoTop - 2 * GRID_EDGE_GAP) * 3.2,
       ));
       const landscapeView1Scale = frameLandscape && !fullHeightView2
         ? Math.max(0.05, Math.min(
             availableBoardHeight / fittedBoardHeight,
-            (areaRect.width - landscapeBoardWidth - 2 * GRID_EDGE_GAP) /
+            (landscapeWidth - landscapeBoardWidth - 2 * GRID_EDGE_GAP) /
               Math.max(1, bounds.right - bounds.left - center.getBoundingClientRect().width),
           ) * 0.995)
         : null;
@@ -354,9 +366,13 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
             ) * 0.995));
       root.style.setProperty("--fluid-content-scale", String(scale));
       if (frameLandscape) {
-        const maximumView2Width = areaRect.width - 2 * (GRID_EDGE_GAP + VIEW2_WIN_NUMBER_OVERHANG * scale);
+        const maximumView2Width = landscapeWidth - 2 * (GRID_EDGE_GAP + VIEW2_WIN_NUMBER_OVERHANG * scale);
+        const reelWidthFromHeight = naturalReelBounds?.height > 0
+          ? (availableBoardHeight - Math.max(0, fittedBoardHeight - naturalReelBounds.height) * scale) *
+            naturalReelBounds.width / naturalReelBounds.height
+          : maximumView2Width;
         const fittedWidth = fullHeightView2
-          ? Math.max(1, Math.min(landscapeBoardWidth * 1.3, maximumView2Width))
+          ? Math.max(1, Math.min(landscapeBoardWidth * 1.3, maximumView2Width, reelWidthFromHeight))
           : landscapeBoardWidth;
         root.style.setProperty("--landscape-fitted-board-width", `${fittedWidth / scale}px`);
       }
@@ -619,6 +635,9 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       if (frame) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(fit);
     };
+    const onViewportScroll = () => {
+      if (window.matchMedia("(orientation: landscape)").matches) scheduleFit();
+    };
 
     fit();
     mountObserver = new MutationObserver((records) => {
@@ -632,6 +651,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       .filter(Boolean).forEach((element) => observer.observe(element));
     window.addEventListener("resize", fit, { passive: true });
     window.visualViewport?.addEventListener("resize", scheduleFit, { passive: true });
+    window.visualViewport?.addEventListener("scroll", onViewportScroll, { passive: true });
     window.screen.orientation?.addEventListener?.("change", scheduleFit);
     document.addEventListener("fullscreenchange", fit);
 
@@ -642,6 +662,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       mountObserver?.disconnect();
       window.removeEventListener("resize", fit);
       window.visualViewport?.removeEventListener("resize", scheduleFit);
+      window.visualViewport?.removeEventListener("scroll", onViewportScroll);
       window.screen.orientation?.removeEventListener?.("change", scheduleFit);
       document.removeEventListener("fullscreenchange", fit);
     };

@@ -13,20 +13,26 @@ if (window.parent === window && !window.location.hash && !window.location.search
 }
 
 const syncViewport = () => {
+  const viewport = window.visualViewport;
+  const layoutHeight = document.documentElement.clientHeight || window.innerHeight;
   const height = Math.floor(
     Math.min(
-      document.documentElement.clientHeight || window.innerHeight,
-      window.visualViewport?.height || Number.POSITIVE_INFINITY,
+      layoutHeight,
+      viewport?.height || Number.POSITIVE_INFINITY,
     ),
   );
 
   if (height > 0) {
     document.documentElement.style.setProperty("--app-viewport-height", `${height}px`);
+    const bottomOffset = viewport
+      ? Math.max(0, layoutHeight - viewport.offsetTop - viewport.height)
+      : 0;
+    document.documentElement.style.setProperty("--app-viewport-bottom-offset", `${bottomOffset}px`);
   }
   const width = Math.floor(
     Math.min(
       document.documentElement.clientWidth || window.innerWidth,
-      window.visualViewport?.width || Number.POSITIVE_INFINITY,
+      viewport?.width || Number.POSITIVE_INFINITY,
     ),
   );
   if (width > 0) {
@@ -37,6 +43,9 @@ const syncViewport = () => {
 syncViewport();
 window.addEventListener("resize", syncViewport, { passive: true });
 window.visualViewport?.addEventListener("resize", syncViewport, { passive: true });
+window.visualViewport?.addEventListener("scroll", () => {
+  if (window.matchMedia("(orientation: landscape)").matches) syncViewport();
+}, { passive: true });
 window.screen.orientation?.addEventListener?.("change", syncViewport);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
