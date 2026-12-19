@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from "react";
 const LOGO_RATIO = 61 / 258;
 const GAP = 10;
 const GRID_EDGE_GAP = 8;
+const LANDSCAPE_EXTRA_TOP_GAP = 16;
 // View 2 line numbers sit outside the reel frame when a combination wins.
 // Include their offset, two-digit badge width, and glow in desktop fitting.
 const VIEW2_WIN_NUMBER_OVERHANG = 76;
@@ -97,7 +98,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       const desktopViewport = window.matchMedia("(min-width: 1025px)").matches;
       const fullHeightView2 = root.classList.contains("view-2");
       const frameLandscape = window.matchMedia(
-        "(orientation: landscape) and (max-width: 1200px)",
+        "(orientation: landscape) and (max-width: 1280px)",
       ).matches;
       const desktopView1 = root.classList.contains("view-1") && desktopViewport && !frameLandscape;
       const qualityLimitedView2 = fullHeightView2 && !desktopViewport;
@@ -197,7 +198,6 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       const landscapeReels = frameLandscape && fullHeightView2
         ? activeGrid?.querySelector(".lottery-grid-view2")
         : null;
-      const naturalReelBounds = landscapeReels?.getBoundingClientRect();
       const activeGridRect = activeGrid?.getBoundingClientRect();
       const centerRect = center.getBoundingClientRect();
       const ticketGridCorrection = activeGridRect
@@ -338,8 +338,13 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
                 ) * 0.995,
             )
         : null;
+      const view2TargetWidth = landscapeWidth * 0.85;
       const landscapeView2Scale = frameLandscape && view2WidthScale != null
-        ? Math.max(0.05, Math.min(view2WidthScale, availableBoardHeight / fittedBoardHeight) * 0.995)
+        ? Math.max(0.05, Math.min(
+            view2WidthScale,
+            availableBoardHeight / fittedBoardHeight,
+            (landscapeWidth - view2TargetWidth - 2 * GRID_EDGE_GAP) / (2 * VIEW2_WIN_NUMBER_OVERHANG),
+          ) * 0.995)
         : null;
       const landscapeBoardWidth = Math.max(1, Math.min(
         landscapeWidth * 0.72,
@@ -366,14 +371,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
             ) * 0.995));
       root.style.setProperty("--fluid-content-scale", String(scale));
       if (frameLandscape) {
-        const maximumView2Width = landscapeWidth - 2 * (GRID_EDGE_GAP + VIEW2_WIN_NUMBER_OVERHANG * scale);
-        const reelWidthFromHeight = naturalReelBounds?.height > 0
-          ? (availableBoardHeight - Math.max(0, fittedBoardHeight - naturalReelBounds.height) * scale) *
-            naturalReelBounds.width / naturalReelBounds.height
-          : maximumView2Width;
-        const fittedWidth = fullHeightView2
-          ? Math.max(1, Math.min(landscapeBoardWidth * 1.3, maximumView2Width, reelWidthFromHeight))
-          : landscapeBoardWidth;
+        const fittedWidth = fullHeightView2 ? view2TargetWidth : landscapeBoardWidth;
         root.style.setProperty("--landscape-fitted-board-width", `${fittedWidth / scale}px`);
       }
       root.style.setProperty(
@@ -381,10 +379,25 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         `${VIEW2_GRID_GAP / Math.max(0.001, scale)}px`,
       );
       if (frameLandscape && fullHeightView2 && isVisible(footer)) {
-        const fittedBounds = getBounds(root, center);
+        let fittedBounds = getBounds(root, center);
         if (fittedBounds) {
-          const footerGap = footer.getBoundingClientRect().top - fittedBounds.bottom;
-          resolvedContentTop += Math.max(0, footerGap - gridEdgeGap);
+          const footerTop = footer.getBoundingClientRect().top;
+          const overflow = fittedBounds.bottom + gridEdgeGap - footerTop;
+          const reelCell = landscapeReels?.querySelector(".lottery-grid-view2-cell");
+          if (overflow > 0 && reelCell) {
+            const cellHeight = reelCell.getBoundingClientRect().height;
+            root.style.setProperty(
+              "--fluid-view2-cell-height",
+              `${Math.max(1, cellHeight - overflow / VIEW2_ROW_COUNT) / scale}px`,
+            );
+            fittedBounds = getBounds(root, center);
+          }
+          const footerGap = footerTop - fittedBounds.bottom;
+          const topSlack = Math.max(0, fittedBounds.top - requiredGridTop);
+          resolvedContentTop += Math.max(0, Math.min(
+            footerGap - gridEdgeGap,
+            LANDSCAPE_EXTRA_TOP_GAP - topSlack,
+          ));
           root.style.setProperty("--fluid-content-top", `${resolvedContentTop}px`);
           root.style.setProperty("--header-content-start", `${resolvedContentTop}px`);
         }
@@ -647,9 +660,9 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
     });
     mountObserver.observe(root, { childList: true, subtree: true });
     const observer = new ResizeObserver(scheduleFit);
-    [root, root.parentElement?.querySelector("header"), root.querySelector(".game_area"), root.querySelector(".header_img"), getFooter(root)]
+    [document.documentElement, root, root.parentElement?.querySelector("header"), root.querySelector(".game_area"), root.querySelector(".header_img"), getFooter(root)]
       .filter(Boolean).forEach((element) => observer.observe(element));
-    window.addEventListener("resize", fit, { passive: true });
+    window.addEventListener("resize", scheduleFit, { passive: true });
     window.visualViewport?.addEventListener("resize", scheduleFit, { passive: true });
     window.visualViewport?.addEventListener("scroll", onViewportScroll, { passive: true });
     window.screen.orientation?.addEventListener?.("change", scheduleFit);
@@ -660,7 +673,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       if (readyFrame) cancelAnimationFrame(readyFrame);
       observer.disconnect();
       mountObserver?.disconnect();
-      window.removeEventListener("resize", fit);
+      window.removeEventListener("resize", scheduleFit);
       window.visualViewport?.removeEventListener("resize", scheduleFit);
       window.visualViewport?.removeEventListener("scroll", onViewportScroll);
       window.screen.orientation?.removeEventListener?.("change", scheduleFit);

@@ -14,7 +14,10 @@ export default function Game3({ slotId, onBack }) {
     <>
       <Header
         doublingActive={controller.derived.isVisualDoubling}
+        infoActive={controller.state.showPaytable}
+        infoDisabled={controller.derived.isBusy}
         menuOpen={controller.state.showGameMenu}
+        onInfo={controller.actions.loadPaytable}
         onMenuOpen={() => controller.actions.setShowGameMenu(true)}
         onBackToSlots={onBack}
         onSoundToggle={controller.actions.toggleSound}

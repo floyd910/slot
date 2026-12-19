@@ -52,17 +52,24 @@
   top: 0;
 }
 
-@media (max-width: 760px) {
-  .game_area[data-view2-info="true"] > .view2-info-inline {
-    grid-template-columns: minmax(0, 1fr) 72px;
+@media (max-width: 1200px), (max-width: 1366px) and (any-pointer: coarse) {
+  .frame-app .game_area[data-view2-info="true"] > .view2-info-inline {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px;
+    padding: 8px max(8px, env(safe-area-inset-right, 0px))
+      max(8px, env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
   }
 
-  .game_area[data-view2-info="true"] > .view2-info-inline {
-    column-gap: 8px;
-    padding-inline-start: 8px;
+  .frame-app .view2-info-inline > .paytable-toolbar {
+    grid-area: 1 / 1;
+    justify-self: end;
+    padding: 0;
   }
 
-  .paytable-toolbar {
-    padding-right: 8px;
+  .frame-app .game_area[data-view2-info="true"] > .view2-info-inline > :is(.view2-info-paytable, .info-paytable-state) {
+    grid-area: 2 / 1;
+    top: 0;
   }
 }

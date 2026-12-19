@@ -266,9 +266,9 @@ export default function View2Paytable({
                   y2="-19.6506"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop stop-color="#E1BF64" />
-                  <stop offset="0.466346" stop-color="#AA7C11" />
-                  <stop offset="1" stop-color="#E6C36A" />
+                  <stop stopColor="#E1BF64" />
+                  <stop offset="0.466346" stopColor="#AA7C11" />
+                  <stop offset="1" stopColor="#E6C36A" />
                 </linearGradient>
               </defs>
             </svg>

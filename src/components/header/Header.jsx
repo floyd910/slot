@@ -92,7 +92,10 @@ function LanguageFlag({ option }) {
 }
 const Header = ({
   doublingActive = false,
+  infoActive = false,
+  infoDisabled = false,
   menuOpen = false,
+  onInfo,
   onMenuOpen,
   onBackToSlots,
   onSoundToggle,
@@ -222,6 +225,18 @@ const Header = ({
         >
           {t("visualizationModeControl")}
         </button>
+        {onInfo && (
+          <button
+            className="header-info-button"
+            type="button"
+            aria-label={t("info")}
+            aria-pressed={infoActive}
+            disabled={infoDisabled}
+            onClick={onInfo}
+          >
+            <img src="/img/ui/draw-info-icon.png" alt="" />
+          </button>
+        )}
         <button
           type="button"
           className={`fullscreen-changer${fullscreenActive ? " active" : ""}`}
