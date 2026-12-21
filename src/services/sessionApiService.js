@@ -302,6 +302,8 @@ export class SessionApiService {
       spinRecovered,
       spinRolledBack,
       sessionId: remote.sessionId,
+      idPartner: remote.partnerId ?? remote.idPartner ?? params.idPartner,
+      idValute: remote.currencyId ?? remote.idValute ?? params.idValute,
       player: {
         id: playerId,
         name: typeof remote.name === "string" ? remote.name : "",

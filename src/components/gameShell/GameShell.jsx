@@ -11,13 +11,68 @@ import StartupLoader from "../startupLoader/StartupLoader.jsx";
 import View2Paytable from "../view2Paytable/View2Paytable.jsx";
 import { useLanguage } from "../../i18n.jsx";
 import { buildStandardPaytableViewModel } from "../../viewModels/paytableViewModel.js";
+import JackpotWin from "../jackpotWin/JackpotWin.jsx";
+import Jackpots from "../jackpots/Jackpots.jsx";
+import { useFrameJackpots } from "../../hooks/useFrameJackpots.js";
 import FreeSpinsSummary from "../freeSpinsPrompt/FreeSpinsSummary.jsx";
 import FreeSpinsPrompt from "../freeSpinsPrompt/FreeSpinsPrompt.jsx";
 import GameContent from "../gameContent/GameContent.jsx";
 import DrawTicket from "../drawTicket/DrawTicket.jsx";
-import { useResponsiveGameLayout } from "../../hooks/useResponsiveGameLayout.js";
+import { DESKTOP_JACKPOT_QUERY, JACKPOT_LOGO_GAP, useResponsiveGameLayout } from "../../hooks/useResponsiveGameLayout.js";
 import { getRuntimeStateStatus } from "../../utils/runtimeStatus.js";
 import { preloadImage } from "../../utils/mediaPreload.js";
+
+const logoArtworkBySource = new Map();
+
+function getLogoArtworkBounds(logo, bounds) {
+  const { currentSrc, naturalWidth, naturalHeight } = logo;
+  if (!logo.complete || !naturalWidth || !naturalHeight) return bounds;
+
+  if (!logoArtworkBySource.has(currentSrc)) {
+    const sample = document.createElement("canvas");
+    sample.width = Math.min(320, naturalWidth);
+    sample.height = Math.max(1, Math.round(sample.width * naturalHeight / naturalWidth));
+    const paint = sample.getContext("2d");
+    let artwork = null;
+    if (paint) {
+      try {
+        paint.drawImage(logo, 0, 0, sample.width, sample.height);
+        const pixels = paint.getImageData(0, 0, sample.width, sample.height).data;
+        let left = sample.width, top = sample.height, right = 0, bottom = 0;
+        for (let y = 0; y < sample.height; y += 1) {
+          for (let x = 0; x < sample.width; x += 1) {
+            if (pixels[(y * sample.width + x) * 4 + 3] < 40) continue;
+            left = Math.min(left, x);
+            top = Math.min(top, y);
+            right = Math.max(right, x + 1);
+            bottom = Math.max(bottom, y + 1);
+          }
+        }
+        if (right > left && bottom > top) {
+          artwork = { left: left / sample.width, top: top / sample.height,
+            right: right / sample.width, bottom: bottom / sample.height };
+        }
+      } catch {
+        // The image box is the fallback if the pixels cannot be read.
+      }
+    }
+    logoArtworkBySource.set(currentSrc, artwork);
+  }
+
+  const artwork = logoArtworkBySource.get(currentSrc);
+  if (!artwork) return bounds;
+  const scale = Math.min(bounds.width / naturalWidth, bounds.height / naturalHeight);
+  const width = naturalWidth * scale;
+  const height = naturalHeight * scale;
+  const left = bounds.left + (bounds.width - width) / 2;
+  const top = bounds.top + (bounds.height - height) / 2;
+  return {
+    left: left + artwork.left * width,
+    top: top + artwork.top * height,
+    right: left + artwork.right * width,
+    bottom: top + artwork.bottom * height,
+  };
+}
 
 export default function GameShell({ controller, game, onBackToSlots }) {
   const shellRef = useRef(null);
@@ -35,10 +90,69 @@ export default function GameShell({ controller, game, onBackToSlots }) {
   const checkingSession = ["initial-loading", "bootstrap-loading"].includes(state.status) && !derived.isRoundRecoveryBlocked;
   const showInlineView2Paytable = state.showPaytable && state.visualMode;
   const gridMounted = Boolean(state.grid?.A?.length && state.grid?.B?.length && state.grid?.C?.length);
+  const jackpotAmounts = useFrameJackpots(state.context, state.jackpotRefresh);
+  const showJackpots = jackpotAmounts?.size > 0 && !state.showPaytable &&
+    !derived.isVisualDoubling && !state.doubleState.active;
   const layoutReady = useResponsiveGameLayout(
     shellRef,
-    `${state.visualMode ? "view2" : "view1"}:${derived.isVisualDoubling}:${showInlineView2Paytable}:${state.startupAssetsReady}:${gridMounted}:${state.combinations.length}:${checkingSession}`,
+    `${state.visualMode ? "view2" : "view1"}:${derived.isVisualDoubling}:${showInlineView2Paytable}:${state.startupAssetsReady}:${showJackpots}:${gridMounted}:${state.combinations.length}:${checkingSession}`,
   );
+  useLayoutEffect(() => {
+    if (!showJackpots) return undefined;
+    const shell = shellRef.current;
+    const cards = shell?.querySelector(".chooser-jackpots--in-game");
+    const logo = shell?.querySelector(".header_img");
+    if (!cards || !logo) return undefined;
+
+    const placeCards = () => {
+      const area = cards.parentElement.getBoundingClientRect();
+      const areaTop = area.top;
+      logo.style.removeProperty("--jackpot-logo-offset-x");
+      logo.style.removeProperty("--jackpot-logo-offset-y");
+      const logoBounds = logo.getBoundingClientRect();
+      const desktop = window.matchMedia(DESKTOP_JACKPOT_QUERY).matches;
+      cards.toggleAttribute("data-responsive-jackpots", !desktop);
+      if (desktop) {
+        const rowHeight = cards.offsetHeight;
+        const compactDesktop = area.width <= 1280;
+        const screenTop = shell.getBoundingClientRect().top;
+        const jackpotRight = area.left + area.width * (compactDesktop ? 0.925 : 0.94);
+        const headerBottom = screenTop + logoBounds.height + (compactDesktop ? 18 : -8);
+        cards.style.setProperty("--jackpot-row-right-edge", jackpotRight - area.left + "px");
+        cards.style.setProperty("--jackpot-row-translate", "-100%");
+        cards.style.setProperty("--jackpot-row-top", headerBottom - rowHeight - areaTop + "px");
+
+        const artwork = getLogoArtworkBounds(logo, logoBounds);
+        const logoRight = jackpotRight - cards.offsetWidth - 90;
+        const offsetX = Math.max(area.left - artwork.left, logoRight - artwork.right);
+        const offsetY = Math.max(screenTop - artwork.top, headerBottom - artwork.bottom);
+        logo.style.setProperty("--jackpot-logo-offset-x", offsetX + "px");
+        logo.style.setProperty("--jackpot-logo-offset-y", offsetY + "px");
+        return;
+      }
+
+      cards.style.removeProperty("--jackpot-row-right-edge");
+      cards.style.removeProperty("--jackpot-row-translate");
+      cards.style.setProperty("--jackpot-row-top", logoBounds.bottom + JACKPOT_LOGO_GAP - areaTop + "px");
+    };
+
+    placeCards();
+    logo.addEventListener("load", placeCards);
+    const resize = new ResizeObserver(placeCards);
+    resize.observe(cards);
+    resize.observe(logo);
+    resize.observe(cards.parentElement);
+    const layout = new MutationObserver(placeCards);
+    layout.observe(shell, { attributes: true, attributeFilter: ["style"] });
+
+    return () => {
+      resize.disconnect();
+      layout.disconnect();
+      logo.removeEventListener("load", placeCards);
+      logo.style.removeProperty("--jackpot-logo-offset-x");
+      logo.style.removeProperty("--jackpot-logo-offset-y");
+    };
+  }, [showJackpots, state.visualMode]);
   useLayoutEffect(() => {
     const shell = shellRef.current;
     const configuredGame = shell?.closest(".configured-game");
@@ -127,6 +241,8 @@ export default function GameShell({ controller, game, onBackToSlots }) {
     };
   }, [game.assets.cover, backgroundAttempt]);
   const { isLanguageChanging, language, t } = useLanguage();
+  const jackpotLanguage = /^(en|eng)([-_]|$)/i.test(state.context.locale ?? "") ? "en" : language;
+  const currency = state.player?.currency || state.context.currency;
   useEffect(() => {
     const alternateLanguage = language === "ru" ? "tg" : "ru";
     const timer = window.setTimeout(() => {
@@ -213,8 +329,20 @@ export default function GameShell({ controller, game, onBackToSlots }) {
           height="712"
         />
 
+        {showJackpots && (
+          <Jackpots
+            amounts={jackpotAmounts}
+            currency={state.context.initSource === "demo-stand" ? "TJS" : currency}
+            language={jackpotLanguage}
+            inGame
+          />
+        )}
+
         {!showInlineView2Paytable && !runtimeState && !derived.isVisualDoubling && !state.doubleState.active && (
-          <DrawTicket spinResult={state.spinResult} />
+          <DrawTicket
+            spinResult={state.spinResult}
+            isSpinning={state.gridAnimation === "spinning" || state.gridAnimation === "revealing"}
+          />
         )}
 
         {showInlineView2Paytable ? (
@@ -324,6 +452,9 @@ export default function GameShell({ controller, game, onBackToSlots }) {
             symbolImageOverrides={game.assets.view2Info?.symbolImageOverrides}
             onClose={() => actions.setShowGameMenu(false)}
           />
+        )}
+        {state.jackpotWin && (
+          <JackpotWin amount={state.jackpotWin.amount} currency={currency} language={jackpotLanguage} onContinue={actions.continueAfterJackpot} />
         )}
         {state.freeSpinSummary && <FreeSpinsSummary result={state.freeSpinSummary} currency={state.player?.currency} onContinue={actions.continueAfterFreeSpins} />}
         {!state.freeSpinSummary && state.showFreeSpinPrompt && !(state.hasRecoveredGrid && derived.pendingTicketWin) && (

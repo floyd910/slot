@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
+const JACKPOT_WIN_SRC = "/media/jackpot-fall-coin-4.mp3";
 const EFFECT_VOLUME = 0.8;
 const TARGET_EFFECT_RMS = 0.18;
 const MIN_NORMALIZATION_GAIN = 0.4;
@@ -567,6 +568,11 @@ export function useGameAudio(gameId) {
         stopAllAudio();
         return;
       }
+      if (event === "prepareJackpotWin") return warmBuffer(JACKPOT_WIN_SRC);
+      if (event === "jackpotWin") {
+        if (mutedRef.current) return;
+        return playSrc(JACKPOT_WIN_SRC, { volume: EFFECT_VOLUME });
+      }
       unlockAudio();
       if (event === "background")
         playBackground("/media/eldorado-main-theme.39d363ed.mp3");
@@ -660,6 +666,7 @@ export function useGameAudio(gameId) {
       stopBackground,
       uiClickVolume,
       view1WinSource,
+      warmBuffer,
       winSoundBySymbol,
     ],
   );

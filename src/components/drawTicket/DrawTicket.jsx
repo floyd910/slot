@@ -16,7 +16,7 @@ const COPY = {
   },
 };
 
-export default function DrawTicket({ spinResult }) {
+export default function DrawTicket({ spinResult, isSpinning }) {
   const { language } = useLanguage();
   const copy = COPY[language] ?? COPY.ru;
   const [expanded, setExpanded] = useState(false);
@@ -30,7 +30,13 @@ export default function DrawTicket({ spinResult }) {
     });
   }, [spinResult?.Number, spinResult?.idCard]);
 
-  const expand = () => setExpanded(true);
+  useEffect(() => {
+    if (isSpinning) setExpanded(false);
+  }, [isSpinning]);
+
+  const expand = () => {
+    if (!isSpinning) setExpanded(true);
+  };
 
   return (
     <div

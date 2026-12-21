@@ -1,5 +1,5 @@
 import { formatBalance } from "../../utils/formatBalance.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./BottomBar.css";
 import { useLanguage } from "../../i18n.jsx";
 import { getTicketWinAmount } from "../../utils/gameResult.js";
@@ -98,8 +98,33 @@ export default function BottomBar(inputProps) {
   const showFreeSpinCounter =
     !awaitingNormalSpinFreeSpinReveal && hasFreeSpins;
 
+  const footerRef = useRef(null);
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return undefined;
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
+        if (height > 0) {
+          entry.target.closest(".footer-block").style.setProperty("--footer-value-height", height + "px");
+        }
+      }
+    });
+
+    for (const block of footer.querySelectorAll(".footer-block")) {
+      const metric = block.querySelector(".bottom-bar-metric:not(.winning-metric) .bottom-bar-metric__value");
+      if (!metric) continue;
+      if (metric.offsetHeight > 0) {
+        block.style.setProperty("--footer-value-height", metric.offsetHeight + "px");
+      }
+      observer.observe(metric, { box: "border-box" });
+    }
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <footer className="bottom-bar">
+    <footer className="bottom-bar" ref={footerRef}>
       <div className="footer-block footer-block-desktop">
         <BottomBarMetric title={t("balance")} value={balance} />
         <BottomBarMetric title={t("purchaseAmount")} value={totalPurchase} />
@@ -499,13 +524,42 @@ function BottomBarMetric({ title, value, accent = false }) {
 }
 
 function WinningMetric({ title, detail, value, totalTitle, totalValue, showTotal, lineWins, lineWord, currency, open, onToggle }) {
+  const lineDetailRef = useRef(null);
+  useLayoutEffect(() => {
+    const label = lineDetailRef.current;
+    if (!label) return undefined;
+
+    const fit = () => {
+      label.style.removeProperty("font-size");
+      const boxWidth = label.getBoundingClientRect().width;
+      if (!boxWidth) return;
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const textWidth = range.getBoundingClientRect().width;
+      if (textWidth <= boxWidth) return;
+
+      const defaultSize = parseFloat(getComputedStyle(label).fontSize);
+      const fittedSize = Math.floor(defaultSize * (boxWidth - 2) / textWidth * 10) / 10;
+      label.style.fontSize = Math.max(1, fittedSize) + "px";
+    };
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(label.parentElement);
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
+  }, [detail]);
+
   const canOpen = lineWins.length > 1;
   return (
     <div className="winning-metric-wrap">
       <button type="button" className="bottom-bar-metric --accent winning-metric"
         aria-expanded={canOpen ? open : undefined} onClick={canOpen ? onToggle : undefined}>
         <span className="bottom-bar-metric__title winning-metric__title">{title}</span>
-        <span className="bottom-bar-metric__value"><span>{value}</span>{detail && <span className="winning-metric__desktop-detail">{detail}</span>}</span>
+        <span className="bottom-bar-metric__value"><span>{value}</span>{detail && <span ref={lineDetailRef} className="winning-metric__desktop-detail">{detail}</span>}</span>
         {detail && <span className="winning-metric__detail">{detail}</span>}
         {showTotal && <span className="winning-metric__total">{totalTitle}: {totalValue}</span>}
       </button>

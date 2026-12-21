@@ -463,7 +463,7 @@ button:disabled {
 .configured-game
   .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
   .lottery-grid-view2 {
-  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, var(--fluid-view2-cell-height, minmax(0, 1fr))) !important;
   align-content: stretch !important;
   align-items: stretch !important;
 }
@@ -472,24 +472,8 @@ button:disabled {
   .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
   .lottery-grid-view2
   > .lottery-grid-view2-cell {
-  height: auto !important;
+  height: var(--fluid-view2-cell-height, auto) !important;
   min-height: 0 !important;
-}
-
-.configured-game
-  .frame-app[data-balance-desktop-grid="true"][data-fluid-fit="true"].view-2:not(.doubling-active)
-  .lottery-grid-view2 {
-  grid-template-rows: repeat(
-    3,
-    var(--fluid-view2-cell-height)
-  ) !important;
-}
-
-.configured-game
-  .frame-app[data-balance-desktop-grid="true"][data-fluid-fit="true"].view-2:not(.doubling-active)
-  .lottery-grid-view2
-  > .lottery-grid-view2-cell {
-  height: var(--fluid-view2-cell-height) !important;
 }
 
 @media (max-width: 560px) {
@@ -500,65 +484,6 @@ button:disabled {
   }
 }
 
-
-/* Tall View 2 layouts can spend their unused vertical room on the logo. */
-@media (orientation: portrait) and (max-width: 1024px) {
-  .configured-game
-    .frame-app[data-fluid-fit="true"].view-2
-    .game_area
-    > .header_img,
-  .configured-game
-    .frame-app[data-fluid-logo-fit="true"].view-2
-    .game_area
-    > .header_img {
-    width: var(--fluid-logo-width) !important;
-    min-width: 0 !important;
-    height: var(--fluid-logo-height) !important;
-  }
-}
-
-@media (orientation: portrait) and (max-width: 560px) {
-  .configured-game
-    .frame-app[data-fluid-fit="true"].view-2
-    .game_area
-    > .header_img {
-    transform: translateY(
-      calc(
-        -1 * var(--game-header-height, 48px) + 30px +
-          var(--fluid-logo-offset-y, 0px)
-      )
-    ) !important;
-  }
-}
-
-@media (orientation: portrait) and (min-width: 561px) and (max-width: 1024px) {
-  .configured-game
-    .frame-app[data-fluid-fit="true"].view-2
-    .game_area
-    > .header_img {
-    transform: translateY(
-      calc(
-        -1 * var(--game-header-height, 48px) +
-          var(--fluid-logo-offset-y, 0px)
-      )
-    ) !important;
-  }
-}
-
-@media (orientation: landscape) and (max-width: 1024px) {
-  .configured-game
-    .frame-app[data-fluid-fit="true"].view-2
-    .game_area
-    > .header_img,
-  .configured-game
-    .frame-app[data-fluid-logo-fit="true"].view-2
-    .game_area
-    > .header_img {
-    width: var(--fluid-logo-width) !important;
-    min-width: 0 !important;
-    height: var(--fluid-logo-height) !important;
-  }
-}
 
 /* height 956px */
 
@@ -1451,10 +1376,6 @@ button:disabled {
   height: auto;
   transform: none;
 }
-:fullscreen .frame-app.view-2:not(.doubling-active) .header_img {
-  top: 0;
-  margin-top: 0;
-}
 /* Final shared fit contract: these rules must win over per-view breakpoints. */
 .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
   .game-main-layout
@@ -1545,7 +1466,7 @@ button:disabled {
       var(--fluid-logo-width, 100%),
       var(--collision-logo-max-width, 100%)
     ) !important;
-    min-width: 300px !important;
+    min-width: 0 !important;
     height: auto !important;
   }
 }
@@ -1565,4 +1486,16 @@ button:disabled {
     transform: translateX(-50%) !important;
     pointer-events: none;
   }
+}
+
+/* Size unframed dice from the fitted cell instead of viewport-specific pixels. */
+.configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
+  .lottery-grid-view2 > .lottery-grid-view2-cell--dice .lottery-grid-view2-cell__image {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
 }

@@ -1,3 +1,4 @@
+import { getJackpotPlayerScope } from "../api/frameJackpotsApi.js";
 import { getPrimaryGameAction, isSpinBlockedByFunds } from "../viewModels/primaryGameAction.js";
 import { hasPendingExitRecovery, createDoubleExitHandler, registerDoubleExit, requestDoubleExit, resolveExitPaidBalance } from "../services/doubleExitService.js";
 import { isStandaloneDemo, requestDemoLaunch, usesStandaloneDemoWallet } from "../api/demoLaunch.js";
@@ -15,6 +16,7 @@ import {
   getCarpetAnimationHalfMs,
 } from "../config/gameSettings.js";
 import { createDoubleActions } from "../controllers/doubleActions.js";
+import { useFrameJackpotWin } from "./useFrameJackpotWin.js";
 import { createSpinActions } from "../controllers/spinActions.js";
 import { ROUND_OPERATION_STATUS, stateRecoveryService } from "../services/stateRecoveryService.js";
 import { partnerApi } from "../services/partnerApi.js";
@@ -228,6 +230,8 @@ export function useGameController(selectedGameId, gameDefinition = null) {
   const [grid, setGrid] = useState(() => getInitialGrid(gameDefinition?.id ?? bootGameId));
   const [gridRevealKey, setGridRevealKey] = useState(0);
   const [gridAnimation, setGridAnimation] = useState("idle");
+  const [jackpotRefresh, setJackpotRefresh] = useState(null);
+  const { jackpotWin, queueJackpotWin, restoreJackpotWin, isJackpotPending, waitForJackpotDismissal, dismissJackpotWin } = useFrameJackpotWin();
   const [hasRecoveredGrid, setHasRecoveredGrid] = useState(false);
   const [hasSessionSpin, setHasSessionSpin] = useState(false);
   const [stake, setStake] = useState(() => normalizeStakeOption(uiPreferences.stake));
@@ -367,6 +371,10 @@ export function useGameController(selectedGameId, gameDefinition = null) {
   });
 
   const playSound = useGameAudio(gameDefinition?.id);
+  const visibleJackpotWin = status === "ready" && (gridAnimation === "idle" || gridAnimation === "settled")
+    ? jackpotWin : null;
+  const lastSoundedJackpotRef = useRef(null);
+  const jackpotPlaybackRef = useRef(null);
   const emitSound = useCallback(
     (event, payload) => {
       if (visualMode && !["carpet", "win"].includes(event)) return;
@@ -383,6 +391,16 @@ export function useGameController(selectedGameId, gameDefinition = null) {
   useEffect(() => {
     playSound("setMuted", !soundEnabled);
   }, [playSound, soundEnabled]);
+
+  useEffect(() => {
+    if (jackpotWin) void playSound("prepareJackpotWin");
+  }, [jackpotWin, playSound]);
+
+  useEffect(() => {
+    if (!visibleJackpotWin || lastSoundedJackpotRef.current === visibleJackpotWin) return;
+    lastSoundedJackpotRef.current = visibleJackpotWin;
+    jackpotPlaybackRef.current = playSound("jackpotWin");
+  }, [visibleJackpotWin, playSound]);
 
   useEffect(() => {
     saveSoundPreference(soundEnabled);
@@ -824,11 +842,15 @@ export function useGameController(selectedGameId, gameDefinition = null) {
           ? standalonePageBalance : session.player.balance),
       };
       const paymentRows = await withTimeout(frameApi.getPaytable(), "Paytable");
-      if (session.sessionId && session.sessionId !== context.sessionId) {
+      if (session.sessionId && (session.sessionId !== context.sessionId ||
+          (session.idPartner != null && session.idPartner !== context.idPartner) ||
+          (session.idValute != null && session.idValute !== context.idValute))) {
         const initializedContext = {
           ...context,
           sessionId: session.sessionId,
           backendGameId: session.backendGameId ?? context.backendGameId,
+          idPartner: session.idPartner ?? context.idPartner,
+          idValute: session.idValute ?? context.idValute,
           unfinishedRound: session.unfinishedRound ?? null,
           userId: sessionPlayer?.id ?? context.userId,
           idUser: sessionPlayer?.id ?? context.idUser,
@@ -846,6 +868,8 @@ export function useGameController(selectedGameId, gameDefinition = null) {
         setContext(initializedContext);
       }
       initializedSessionIdRef.current = session.sessionId ?? context.sessionId;
+      const recoveredJackpotSpin = session.gameState?.spinResult;
+      restoreJackpotWin(getJackpotPlayerScope(context), recoveredJackpotSpin?.isDemo ? null : recoveredJackpotSpin);
       if (session.paymentRecovered) {
         liveSpinStateRef.current = {...liveSpinStateRef.current, roundRecoveryBlocked:false, freeSpinsWinTotal:0};
         setRoundRecoveryStatus(null);
@@ -1013,7 +1037,7 @@ export function useGameController(selectedGameId, gameDefinition = null) {
     } finally {
       initializationInFlightRef.current = false;
     }
-  }, [context, postEvent, reportError]);
+  }, [context, postEvent, reportError, restoreJackpotWin]);
 
   const retryInitialization = useCallback(async () => {
     if (globalThis.navigator?.onLine === false) {
@@ -1283,6 +1307,12 @@ export function useGameController(selectedGameId, gameDefinition = null) {
       setGrid,
       setGridAnimation,
       setGridRevealKey,
+      onSpinConfirmed: (result, spinContext) => {
+        if (!result.isDemo) queueJackpotWin(getJackpotPlayerScope(spinContext), result);
+      },
+      onSpinSettled: (funds) => setJackpotRefresh({ funds }),
+      isJackpotPending,
+      waitForJackpotDismissal,
       setHasRecoveredGrid,
       setHasSessionSpin,
       setLastKnownState,
@@ -1295,6 +1325,15 @@ export function useGameController(selectedGameId, gameDefinition = null) {
       showFreeSpinPrompt,
       t,
     });
+
+  const continueAfterJackpot = () => {
+    jackpotPlaybackRef.current?.stop?.();
+    jackpotPlaybackRef.current = null;
+    return dismissJackpotWin(() => {
+      setJackpotRefresh({});
+      return refreshBalance({ duringOperation: true, preserveFreeSpinDisplay: true }).catch((error) => reportOperationError(error));
+    });
+  };
 
   liveSpinStateRef.current.settleFreeSpinWins = settleFreeSpinWins;
   useEffect(() => {
@@ -1410,6 +1449,7 @@ export function useGameController(selectedGameId, gameDefinition = null) {
   }, [autoPlayOn]);
 
   const toggleAutoPlay = () => {
+    if (isJackpotPending()) return;
     if (!autoPlayOn && !spinAssetsReady) return;
     if (freeSpinHistoryMissing || freeSpinSummary || liveSpinStateRef.current.freeSpinSummaryChecking) return;
     resumeAutoPlayAfterFreeSpinsRef.current = false;
@@ -1579,6 +1619,7 @@ export function useGameController(selectedGameId, gameDefinition = null) {
     );
   const hasPlayableSession = Boolean(context.token && context.sessionId);
   const spinButtonDisabled =
+    Boolean(jackpotWin) ||
     Boolean(freeSpinSummary) ||
     status !== "ready" ||
     !hasPlayableSession ||
@@ -1625,6 +1666,7 @@ export function useGameController(selectedGameId, gameDefinition = null) {
     actions: {
       continueAfterFreeSpins,
       refreshBalance,
+      continueAfterJackpot,
       collectWin,
       cycleCombination,
       cycleStake,
@@ -1649,6 +1691,8 @@ export function useGameController(selectedGameId, gameDefinition = null) {
       enterVisualDouble,
     },
     state: {
+      jackpotWin: visibleJackpotWin,
+      jackpotRefresh,
       freeSpinSummary,
       autoPlayOn,
       carpetCloseMs,

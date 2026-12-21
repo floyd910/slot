@@ -20,7 +20,7 @@ export function mapInitGameState(state, context) {
   const recoveredFreeSpin = explicitFreeSpin == null
     ? (rows.flat().filter(value => Number(value) === 0).length >= 3 ? 1 : 0)
     : Number(explicitFreeSpin);
-  const payload = {idCard:state.idCard,Number:state.SpinResult.Number,WinSum:paid ? 0 : Number(state.SumPay),FreeSpin:recoveredFreeSpin,Gold:0};
+  const payload = {idCard:state.idCard,Number:state.SpinResult.Number,WinSum:paid ? 0 : Number(state.SumPay),Jackpot:state.SpinResult.Jackpot ?? state.Jackpot,FreeSpin:recoveredFreeSpin,Gold:0};
   for(let row=1;row<=3;row++) payload['Line'+row]=Object.fromEntries(rows[row-1].map((value,index)=>['Slot'+(index+1),value]));
   for(let i=1;i<=10;i++) payload['LineWinKoff'+i]={Koff:state.LinesKoff?.['Koff'+i]};
   const spinResult=mapJsonSpinPayload(payload,{

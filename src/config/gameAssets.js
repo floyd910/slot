@@ -269,3 +269,9 @@ export const STARTUP_ASSETS = {
     "/media/arabic-after-bonus.mp3",
   ],
 };
+
+export const JACKPOT_CROWN_SOURCES = Object.freeze({
+  gold: "/assets/img/chooser/jackpot/gold-crown.webp",
+  silver: "/assets/img/chooser/jackpot/silver-crown.webp",
+  bronze: "/assets/img/chooser/jackpot/bronze-crown.webp",
+});

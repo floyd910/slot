@@ -53,6 +53,10 @@ export const createSpinActions = ({
   postEvent,
   markDefinitelyOfflineAction,
   reportOperationError,
+  onSpinConfirmed,
+  onSpinSettled,
+  isJackpotPending = () => false,
+  waitForJackpotDismissal = async () => true,
   setDoubleState,
   setDoublingState,
   setError,
@@ -154,11 +158,11 @@ export const createSpinActions = ({
   };
 
   // Refresh the wallet only: this must never resolve or retry an uncertain round.
-  const refreshBalance = async ({ duringOperation = false } = {}) => {
+  const refreshBalance = async ({ duringOperation = false, preserveFreeSpinDisplay = false } = {}) => {
     const snapshot = liveSpinStateRef.current;
     const { context, player } = snapshot;
     if (!usesBackendManagedWallet(context) || !player || !context?.token ||
-        (snapshot.freeSpinsLeft > 0 || snapshot.freeSpinSettling || (!duringOperation && snapshot.status === "processing"))) return null;
+        ((snapshot.freeSpinsLeft > 0 && !preserveFreeSpinDisplay) || snapshot.freeSpinSettling || (!duringOperation && snapshot.status === "processing"))) return null;
     const request = (snapshot.balanceRefreshId ?? 0) + 1;
     liveSpinStateRef.current = { ...snapshot, balanceRefreshId: request };
     const wallet = await requestBalance({
@@ -198,6 +202,7 @@ export const createSpinActions = ({
       visualMode,
     } = liveSpinStateRef.current;
     if (
+      isJackpotPending() ||
       liveSpinStateRef.current.freeSpinSummary ||
       liveSpinStateRef.current.freeSpinSummaryChecking ||
       liveSpinStateRef.current.roundRecoveryBlocked ||
@@ -403,6 +408,7 @@ export const createSpinActions = ({
         BackendWinSum: asNumber(apiResult.BackendWinSum, asNumber(apiResult.WinSum)),
         backendManagedWallet,
       };
+      onSpinConfirmed?.(result, context);
       // Cosmetic downloads must not delay an already confirmed result.
       if (visualMode) void preloadResultWinAnimations(gameDefinition, result).catch(() => undefined);
       // Persist confirmed wins before animation; the ledger deduplicates API records.
@@ -464,7 +470,10 @@ export const createSpinActions = ({
         ? carpetOpenMs
         : LOTTERY_REVEAL_SETTLE_MS;
       window.setTimeout(
-        () => setGridAnimation("settled"),
+        () => {
+          setGridAnimation("settled");
+          onSpinSettled?.(result.jackpotFunds);
+        },
         revealSettleMs,
       );
       let nextSpinResult = {
@@ -850,6 +859,7 @@ export const createSpinActions = ({
   };
 
   const startFreeSpinRun = async () => {
+    if (isJackpotPending()) return;
     if (liveSpinStateRef.current.freeSpinCountUnknown) {
       await handleSpin({freeSpinAuto:true});
       return;
@@ -880,6 +890,8 @@ export const createSpinActions = ({
           }),
         );
 
+        if (!(await waitForJackpotDismissal())) return;
+
         // handleSpin resolves only after this Free Spin's card is paid.
       }
       completed = liveSpinStateRef.current.freeSpinsLeft <= 0;
@@ -899,8 +911,9 @@ export const createSpinActions = ({
 
   const onAutoPlay = async () => {
     if (freeSpinRunRef.current || showFreeSpinPrompt) return;
+    if (isJackpotPending() && (!(await waitForJackpotDismissal()) || !autoPlayOnRef.current)) return;
     const result = await handleSpin({ autoExpressSpin: true });
-    if (!result) return;
+    if (!result || !(await waitForJackpotDismissal())) return;
 
     if (getAwardedFreeSpinCount(result) > 0 && liveSpinStateRef.current.freeSpinsLeft > 0) {
       // Keep the award modal visible before starting the bonus automatically.

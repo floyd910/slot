@@ -1,0 +1,236 @@
+.chooser-jackpots {
+  --jackpot-gap: clamp(16px, 3.5vw, 44px);
+  display: flex;
+  justify-content: center;
+  gap: var(--jackpot-gap);
+  width: 100%;
+}
+
+.chooser-jackpot {
+  --glow: #ff9700;
+  --rim: #fff3a0;
+  --ink: #3c1000;
+  --title: #ffe17d;
+  --metal-light: #fff6ab;
+  --metal-mid: #ffbf08;
+  --metal-shadow: #a74400;
+  flex: 0 0 calc((100% - 2 * var(--jackpot-gap)) / 3);
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding-top: 2%;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.chooser-jackpot--silver {
+  --glow: #00aaff;
+  --rim: #c7ffff;
+  --ink: #00142d;
+  --title: #f1f7ff;
+  --metal-light: #fff;
+  --metal-mid: #b6cee5;
+  --metal-shadow: #3e5979;
+}
+
+.chooser-jackpot--bronze {
+  --glow: #ff6200;
+  --rim: #fff0a4;
+  --ink: #370b00;
+  --title: #ffdc85;
+  --metal-light: #fff2ad;
+  --metal-mid: #ffa330;
+  --metal-shadow: #b44307;
+}
+
+.chooser-jackpot__title {
+  margin: 7cqw 0 3.5cqw 28cqw;
+  color: var(--title);
+  font-size: 6.1cqw;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0.07em 0 #000, 0 0.13em 0.16em #000, 0 0 0.65em var(--glow);
+}
+
+.chooser-jackpot__value {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  margin: 0;
+  padding: 2.95cqw 2cqw;
+  border: 0.95cqw solid var(--rim);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 38%, #050406 20%, var(--ink) 76%);
+  box-shadow:
+    0 0 1cqw 0.3cqw #fff,
+    0 0 2.5cqw 1.1cqw var(--glow),
+    0 0 8cqw 1.3cqw var(--glow),
+    inset 0 0 1.5cqw var(--glow);
+  color: var(--title);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chooser-jackpot__value strong,
+.chooser-jackpot__value > span {
+  display: inline-block;
+  font-family: "Times New Roman", serif;
+  background: linear-gradient(180deg, #fff 8%, var(--metal-light) 42%, var(--metal-mid) 67%, var(--metal-shadow));
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.17cqw 0 var(--metal-light)) drop-shadow(0 0.55cqw 0.32cqw #000);
+}
+
+.chooser-jackpot__value strong {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 12.1cqw;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.chooser-jackpot__value > span {
+  font-size: 6.1cqw;
+  font-weight: 700;
+  /* Match the visible center of the larger amount beside it. */
+  transform: translateY(0.14em);
+}
+
+.chooser-jackpot__value::after {
+  position: absolute;
+  right: 6%;
+  bottom: -5cqw;
+  left: 6%;
+  height: 9cqw;
+  background:
+    radial-gradient(ellipse at 50% 50%, #fff 1%, transparent 12%),
+    radial-gradient(ellipse at 50% 50%, #fff 1%, transparent 45%) center / 3% 100% no-repeat,
+    radial-gradient(ellipse at 7% 50%, var(--rim) 0%, transparent 9%),
+    radial-gradient(ellipse at 93% 50%, var(--rim) 0%, transparent 9%);
+  content: "";
+  pointer-events: none;
+}
+
+.chooser-jackpot__crown {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 1cqw;
+  display: block;
+  width: 27cqw;
+  height: auto;
+  filter: drop-shadow(0 0.6cqw 0.5cqw #000) drop-shadow(0 0 2.4cqw var(--glow));
+  pointer-events: none;
+}
+
+.configured-game .game_area > .chooser-jackpots--in-game {
+  --jackpot-gap: min(32px, 4%);
+  position: absolute;
+  top: var(--jackpot-row-top, 6px);
+  left: var(--jackpot-row-right-edge, 50%);
+  z-index: 25;
+  width: min(700px, 60vw, max(300px, calc(100% - 632px)));
+  transform: translateX(var(--jackpot-row-translate, -50%));
+  pointer-events: none;
+}
+
+.configured-game .frame-app .game_area > .header_img {
+  translate: var(--jackpot-logo-offset-x, 0px) var(--jackpot-logo-offset-y, 0px);
+}
+
+.chooser-jackpots--in-game .chooser-jackpot {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(28px, 8vh, 52px);
+  padding-top: 0;
+}
+
+.configured-game .game_area > .chooser-jackpots--in-game[data-responsive-jackpots] {
+  left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+  width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+@media (orientation: portrait) and (min-width: 390px) and (min-height: 700px),
+       (orientation: landscape) and (min-width: 736px) and (min-height: 360px) {
+  .chooser-jackpots--in-game[data-responsive-jackpots] .chooser-jackpot {
+    min-height: 52px;
+  }
+}
+
+.chooser-jackpots--in-game .chooser-jackpot__title {
+  margin-block: 3px 2px;
+  margin-inline-start: min(28cqw, 42px);
+  font-size: min(6.1cqw, 14px);
+}
+
+.chooser-jackpots--in-game .chooser-jackpot__crown {
+  width: min(27cqw, 35px);
+}
+
+.chooser-jackpots--in-game .chooser-jackpot__value {
+  flex: 1;
+  padding-block: 2px;
+  border-width: min(0.95cqw, 1.5px);
+  box-shadow: 0 0 3px #fff, 0 0 8px var(--glow), inset 0 0 5px var(--glow);
+}
+
+.chooser-jackpots--in-game .chooser-jackpot__value strong {
+  font-size: min(12.1cqw, 24px);
+}
+
+.chooser-jackpots--in-game .chooser-jackpot__value > span {
+  font-size: min(6.1cqw, 13px);
+}
+
+.jackpot-digit {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.jackpot-digit__old,
+.jackpot-digit__new {
+  display: inline-block;
+  background: linear-gradient(180deg, #fff 8%, var(--metal-light) 42%, var(--metal-mid) 67%, var(--metal-shadow));
+  background-clip: text;
+  color: transparent;
+}
+
+.jackpot-digit__old {
+  position: absolute;
+  inset: 0;
+  animation: jackpot-digit-out 350ms ease-in-out both;
+}
+
+.jackpot-digit__new {
+  animation: jackpot-digit-in 350ms ease-in-out both;
+}
+
+@keyframes jackpot-digit-out {
+  to { transform: translateY(-105%); }
+}
+
+@keyframes jackpot-digit-in {
+  from { transform: translateY(105%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jackpot-digit__old {
+    display: none;
+  }
+
+  .jackpot-digit__new {
+    animation: none;
+  }
+}
+
+/* Keep the decorative underline only on full-width cards. */
+@container (width < 214px) {
+  .chooser-jackpot__value::after {
+    display: none;
+  }
+}

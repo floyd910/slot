@@ -106,6 +106,7 @@ const Header = ({
 }) => {
   const { language, selectLanguage, t } = useLanguage();
   const [languageOpen, setLanguageOpen] = useState(false);
+  const isIPhone = /\biPhone[;)]/i.test(globalThis.navigator?.userAgent ?? "");
   const [fullscreenActive, setFullscreenActive] = useState(() => Boolean(document.fullscreenElement));
   const [menuPosition, setMenuPosition] = useState({ left: 32, top: 46 });
   const languageButtonRef = useRef(null);
@@ -237,15 +238,17 @@ const Header = ({
             <img src="/img/ui/draw-info-icon.png" alt="" />
           </button>
         )}
-        <button
-          type="button"
-          className={`fullscreen-changer${fullscreenActive ? " active" : ""}`}
-          onClick={toggleFullscreen}
-          aria-pressed={fullscreenActive}
-          aria-label={fullscreenActive ? t("exitFullscreen") : t("enterFullscreen")}
-        >
-          {fullscreenActive ? <CollapseIcon /> : <ExpandIcon />}
-        </button>
+        {!isIPhone && (
+          <button
+            type="button"
+            className={`fullscreen-changer${fullscreenActive ? " active" : ""}`}
+            onClick={toggleFullscreen}
+            aria-pressed={fullscreenActive}
+            aria-label={fullscreenActive ? t("exitFullscreen") : t("enterFullscreen")}
+          >
+            {fullscreenActive ? <CollapseIcon /> : <ExpandIcon />}
+          </button>
+        )}
 
         <button
           type="button"

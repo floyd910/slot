@@ -1,3 +1,4 @@
+import { readFrameJackpotFunds } from "./frameJackpotsApi.js";
 import { symbolMap } from "../data/mockData.js";
 import { getScatterCells } from "../gameLogic/coordinateLottery.js";
 import { asNumber } from "../utils/number.js";
@@ -218,6 +219,8 @@ const mapSpinValues = (attrs, grid, backendKoffs, params) => {
     idPartnerCard: attrs.idPartnerCard ?? null,
     Number: attrs.Number ?? attrs.number ?? null,
     requestId: params.requestId,
+    jackpotWin: attrs.Jackpot ?? null,
+    jackpotFunds: readFrameJackpotFunds(attrs),
     WinSum: backendWinSum,
     BaseWinSum: backendWinSum,
     BackendWinSum: backendWinSum,

@@ -1,0 +1,89 @@
+.jackpot-win {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(25rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0.5rem 1.15rem 0.55rem;
+  border: 1px solid #a98443;
+  border-radius: 0.9rem;
+  background: #18121e;
+  color: #ffd271;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  animation: jackpot-win-enter 350ms ease-out both;
+}
+
+.jackpot-win::backdrop {
+  background: rgb(13 9 17 / 82%);
+}
+
+.jackpot-win__coin {
+  display: block;
+  width: clamp(1.8rem, 8vh, 3.15rem);
+  aspect-ratio: 1;
+  margin: 0 auto 0.65rem;
+  border: 1px solid #ffd271;
+  border-radius: 50%;
+  background: #96590d;
+}
+
+.jackpot-win h2 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.15rem, 4.6vmin, 1.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.jackpot-win__congratulations,
+.jackpot-win__you-won {
+  margin: 0;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.jackpot-win__you-won {
+  margin-top: 0.4rem;
+  color: #c7c1ca;
+}
+
+.jackpot-win__amount {
+  margin: 0.6rem 0 0.55rem;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.55rem, 6vmin, 2.45rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.jackpot-win button {
+  min-width: min(10rem, 100%);
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #20583d;
+  color: #fff;
+  font: 700 0.72rem Arial, sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.jackpot-win button:focus-visible {
+  outline: 2px solid #fff4d5;
+  outline-offset: 2px;
+}
+
+@keyframes jackpot-win-enter {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jackpot-win { animation: none; }
+}

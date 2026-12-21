@@ -113,13 +113,6 @@
     height: var(--fluid-view2-cell-height, auto) !important;
   }
 
-  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
-    .game_area .lottery-grid-view2-cell__image {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-
   .app-root .configured-game .frame-app .bottom-bar {
     box-sizing: border-box;
     inset-inline: 0;
