@@ -411,7 +411,7 @@ export default function GameShell({ controller, game, onBackToSlots, compactHead
           />
         )}
         {state.jackpotWin && (
-          <JackpotWin amount={state.jackpotWin.amount} currency={currency} language={jackpotLanguage} onContinue={actions.continueAfterJackpot} />
+          <JackpotWin amount={state.jackpotWin.amount} currency={currency} language={language} onContinue={actions.continueAfterJackpot} />
         )}
         {state.freeSpinSummary && <FreeSpinsSummary result={state.freeSpinSummary} currency={state.player?.currency} onContinue={actions.continueAfterFreeSpins} />}
         {!state.freeSpinSummary && state.showFreeSpinPrompt && !(state.hasRecoveredGrid && derived.pendingTicketWin) && (
