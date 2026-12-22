@@ -1488,6 +1488,55 @@ button:disabled {
   }
 }
 
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-compact-header="true"]:not(.doubling-active)
+  .game_area > .header_img {
+  position: fixed !important;
+  inset: 0 auto auto var(--compact-logo-left, 50%) !important;
+  width: var(--compact-logo-width, 0px) !important;
+  min-width: 0 !important;
+  height: var(--game-header-height, 48px) !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: contain;
+  object-position: center top;
+  translate: none !important;
+  transform: none !important;
+}
+
+.app-root .configured-game .frame-app[data-portrait-tablet="true"]:not(.doubling-active)
+  .game_area[data-jackpot-stack] > .header_img {
+  width: min(78vw, clamp(320px, calc(50dvh - 60px), 600px)) !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-proportional-view2].view-2:not(.doubling-active)
+  .game_area :is(.main-container__center, .lottery-grid--view2, .lottery-grid-view2) {
+  width: var(--fitted-view2-board-width) !important;
+  height: var(--fluid-view2-grid-height) !important;
+  min-width: 0;
+  max-width: none;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-proportional-view2].view-2:not(.doubling-active)
+  .game_area .main-container__center {
+  flex: 0 0 var(--fitted-view2-board-width);
+  transform: scale(var(--fluid-content-scale)) !important;
+  transform-origin: top center;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-proportional-view2].view-2:not(.doubling-active)
+  .game_area .lottery-grid-view2 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, var(--fluid-view2-cell-height)) !important;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-proportional-view2].view-2:not(.doubling-active)
+  .game_area .lottery-grid-view2 > .lottery-grid-view2-cell {
+  width: 100%;
+  min-width: 0;
+}
+
 /* Size unframed dice from the fitted cell instead of viewport-specific pixels. */
 .configured-game .frame-app[data-fluid-fit="true"].view-2:not(.doubling-active)
   .lottery-grid-view2 > .lottery-grid-view2-cell--dice .lottery-grid-view2-cell__image {

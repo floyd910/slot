@@ -1,8 +1,9 @@
 import PaytableClose from "../paytable/PaytableClose.jsx";
-import { resolveLocalizedAsset, SLOT_CHOOSER_BACKGROUND_SRC } from "../../config/gameAssets.js";
+import { JACKPOT_WIN_IMAGE_SOURCES, resolveLocalizedAsset, SLOT_CHOOSER_BACKGROUND_SRC } from "../../config/gameAssets.js";
 import { getStartupPresentation } from "../../viewModels/startupPresentation.js";
 import "./GameShell.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import BottomBar from "../bottomBar/BottomBar.jsx";
 import GameMenu from "../gameMenu/GameMenu.jsx";
 import Paytable from "../paytable/Paytable.jsx";
@@ -18,64 +19,16 @@ import FreeSpinsSummary from "../freeSpinsPrompt/FreeSpinsSummary.jsx";
 import FreeSpinsPrompt from "../freeSpinsPrompt/FreeSpinsPrompt.jsx";
 import GameContent from "../gameContent/GameContent.jsx";
 import DrawTicket from "../drawTicket/DrawTicket.jsx";
-import { DESKTOP_JACKPOT_QUERY, JACKPOT_LOGO_GAP, useResponsiveGameLayout } from "../../hooks/useResponsiveGameLayout.js";
+import { DESKTOP_JACKPOT_QUERY, JACKPOT_LOGO_GAP, JACKPOTS_ABOVE_LOGO_QUERY, useResponsiveGameLayout } from "../../hooks/useResponsiveGameLayout.js";
 import { getRuntimeStateStatus } from "../../utils/runtimeStatus.js";
-import { preloadImage } from "../../utils/mediaPreload.js";
+import { preloadImage, preloadImages } from "../../utils/mediaPreload.js";
 
-const logoArtworkBySource = new Map();
-
-function getLogoArtworkBounds(logo, bounds) {
-  const { currentSrc, naturalWidth, naturalHeight } = logo;
-  if (!logo.complete || !naturalWidth || !naturalHeight) return bounds;
-
-  if (!logoArtworkBySource.has(currentSrc)) {
-    const sample = document.createElement("canvas");
-    sample.width = Math.min(320, naturalWidth);
-    sample.height = Math.max(1, Math.round(sample.width * naturalHeight / naturalWidth));
-    const paint = sample.getContext("2d");
-    let artwork = null;
-    if (paint) {
-      try {
-        paint.drawImage(logo, 0, 0, sample.width, sample.height);
-        const pixels = paint.getImageData(0, 0, sample.width, sample.height).data;
-        let left = sample.width, top = sample.height, right = 0, bottom = 0;
-        for (let y = 0; y < sample.height; y += 1) {
-          for (let x = 0; x < sample.width; x += 1) {
-            if (pixels[(y * sample.width + x) * 4 + 3] < 40) continue;
-            left = Math.min(left, x);
-            top = Math.min(top, y);
-            right = Math.max(right, x + 1);
-            bottom = Math.max(bottom, y + 1);
-          }
-        }
-        if (right > left && bottom > top) {
-          artwork = { left: left / sample.width, top: top / sample.height,
-            right: right / sample.width, bottom: bottom / sample.height };
-        }
-      } catch {
-        // The image box is the fallback if the pixels cannot be read.
-      }
-    }
-    logoArtworkBySource.set(currentSrc, artwork);
-  }
-
-  const artwork = logoArtworkBySource.get(currentSrc);
-  if (!artwork) return bounds;
-  const scale = Math.min(bounds.width / naturalWidth, bounds.height / naturalHeight);
-  const width = naturalWidth * scale;
-  const height = naturalHeight * scale;
-  const left = bounds.left + (bounds.width - width) / 2;
-  const top = bounds.top + (bounds.height - height) / 2;
-  return {
-    left: left + artwork.left * width,
-    top: top + artwork.top * height,
-    right: left + artwork.right * width,
-    bottom: top + artwork.bottom * height,
-  };
-}
-
-export default function GameShell({ controller, game, onBackToSlots }) {
+export default function GameShell({ controller, game, onBackToSlots, compactHeader, portraitTablet, headerJackpotTarget }) {
   const shellRef = useRef(null);
+
+  useEffect(() => {
+    void preloadImages(JACKPOT_WIN_IMAGE_SOURCES, { fetchPriority: "low" }).catch(() => {});
+  }, []);
   const backgroundRef = useRef(null);
   const [backgroundPaintReady, setBackgroundPaintReady] = useState(false);
   const [backgroundLoadFailed, setBackgroundLoadFailed] = useState(false);
@@ -95,53 +48,48 @@ export default function GameShell({ controller, game, onBackToSlots }) {
     !derived.isVisualDoubling && !state.doubleState.active;
   const layoutReady = useResponsiveGameLayout(
     shellRef,
-    `${state.visualMode ? "view2" : "view1"}:${derived.isVisualDoubling}:${showInlineView2Paytable}:${state.startupAssetsReady}:${showJackpots}:${gridMounted}:${state.combinations.length}:${checkingSession}`,
+    `${state.visualMode ? "view2" : "view1"}:${derived.isVisualDoubling}:${showInlineView2Paytable}:${state.startupAssetsReady}:${showJackpots}:${compactHeader}:${gridMounted}:${state.combinations.length}:${checkingSession}`,
   );
   useLayoutEffect(() => {
-    if (!showJackpots) return undefined;
     const shell = shellRef.current;
     const cards = shell?.querySelector(".chooser-jackpots--in-game");
     const logo = shell?.querySelector(".header_img");
-    if (!cards || !logo) return undefined;
+    const area = logo?.parentElement;
+    if (!area) return undefined;
 
     const placeCards = () => {
-      const area = cards.parentElement.getBoundingClientRect();
-      const areaTop = area.top;
-      logo.style.removeProperty("--jackpot-logo-offset-x");
-      logo.style.removeProperty("--jackpot-logo-offset-y");
+      const areaTop = area.getBoundingClientRect().top;
+      logo.style.removeProperty("--jackpot-phone-logo-shift");
       const logoBounds = logo.getBoundingClientRect();
+      const phone = window.matchMedia(JACKPOTS_ABOVE_LOGO_QUERY).matches;
+      const layoutDrop = parseFloat(shell.style.getPropertyValue("--phone-layout-drop")) || 0;
+      const logoGap = parseFloat(shell.style.getPropertyValue("--phone-logo-extra-gap")) || 0;
+      const logoTop = logoBounds.top - layoutDrop - logoGap;
       const desktop = window.matchMedia(DESKTOP_JACKPOT_QUERY).matches;
-      cards.toggleAttribute("data-responsive-jackpots", !desktop);
-      if (desktop) {
-        const rowHeight = cards.offsetHeight;
-        const compactDesktop = area.width <= 1280;
-        const screenTop = shell.getBoundingClientRect().top;
-        const jackpotRight = area.left + area.width * (compactDesktop ? 0.925 : 0.94);
-        const headerBottom = screenTop + logoBounds.height + (compactDesktop ? 18 : -8);
-        cards.style.setProperty("--jackpot-row-right-edge", jackpotRight - area.left + "px");
-        cards.style.setProperty("--jackpot-row-translate", "-100%");
-        cards.style.setProperty("--jackpot-row-top", headerBottom - rowHeight - areaTop + "px");
-
-        const artwork = getLogoArtworkBounds(logo, logoBounds);
-        const logoRight = jackpotRight - cards.offsetWidth - 90;
-        const offsetX = Math.max(area.left - artwork.left, logoRight - artwork.right);
-        const offsetY = Math.max(screenTop - artwork.top, headerBottom - artwork.bottom);
-        logo.style.setProperty("--jackpot-logo-offset-x", offsetX + "px");
-        logo.style.setProperty("--jackpot-logo-offset-y", offsetY + "px");
-        return;
+      cards?.toggleAttribute("data-responsive-jackpots", !desktop);
+      let rowTop = logoTop + logoBounds.height + JACKPOT_LOGO_GAP;
+      let logoShift = 0;
+      if (phone && cards) {
+        const header = shell.parentElement?.querySelector("header");
+        rowTop = Math.max(logoTop, header?.getBoundingClientRect().bottom ?? areaTop);
+        logoShift = rowTop - logoTop + cards.offsetHeight + JACKPOT_LOGO_GAP;
+        logo.style.setProperty("--jackpot-phone-logo-shift", logoShift + "px");
       }
-
-      cards.style.removeProperty("--jackpot-row-right-edge");
-      cards.style.removeProperty("--jackpot-row-translate");
-      cards.style.setProperty("--jackpot-row-top", logoBounds.bottom + JACKPOT_LOGO_GAP - areaTop + "px");
+      cards?.style.setProperty("--jackpot-row-top", rowTop - areaTop + "px");
+      if (phone) {
+        const logoCenter = logoTop + logoBounds.height / 2 + logoShift;
+        area.style.setProperty("--phone-ticket-center", logoCenter - areaTop + "px");
+      } else {
+        area.style.removeProperty("--phone-ticket-center");
+      }
     };
 
     placeCards();
     logo.addEventListener("load", placeCards);
     const resize = new ResizeObserver(placeCards);
-    resize.observe(cards);
+    if (cards) resize.observe(cards);
     resize.observe(logo);
-    resize.observe(cards.parentElement);
+    resize.observe(area);
     const layout = new MutationObserver(placeCards);
     layout.observe(shell, { attributes: true, attributeFilter: ["style"] });
 
@@ -149,10 +97,10 @@ export default function GameShell({ controller, game, onBackToSlots }) {
       resize.disconnect();
       layout.disconnect();
       logo.removeEventListener("load", placeCards);
-      logo.style.removeProperty("--jackpot-logo-offset-x");
-      logo.style.removeProperty("--jackpot-logo-offset-y");
+      logo.style.removeProperty("--jackpot-phone-logo-shift");
+      area.style.removeProperty("--phone-ticket-center");
     };
-  }, [showJackpots, state.visualMode]);
+  }, [showJackpots, compactHeader, state.visualMode]);
   useLayoutEffect(() => {
     const shell = shellRef.current;
     const configuredGame = shell?.closest(".configured-game");
@@ -162,7 +110,7 @@ export default function GameShell({ controller, game, onBackToSlots }) {
     let frame = 0;
     const fitLogoBetweenHeaderControls = () => {
       frame = 0;
-      if (window.innerWidth > 1024) {
+      if (!compactHeader && window.innerWidth > 1024) {
         shell.style.removeProperty("--collision-logo-max-width");
         return;
       }
@@ -174,6 +122,12 @@ export default function GameShell({ controller, game, onBackToSlots }) {
       const safeGap = window.innerWidth <= 440 ? 6 : 10;
       const leftEdge = leftControls?.getBoundingClientRect().right ?? safeGap;
       const rightEdge = rightControls?.getBoundingClientRect().left ?? (window.innerWidth - safeGap);
+      if (compactHeader) {
+        const width = Math.max(0, rightEdge - leftEdge - 2 * safeGap);
+        shell.style.setProperty("--compact-logo-left", `${leftEdge + safeGap}px`);
+        shell.style.setProperty("--compact-logo-width", `${width}px`);
+        return;
+      }
       const availableHalfWidth = Math.max(
         0,
         Math.min(centerX - leftEdge - safeGap, rightEdge - centerX - safeGap),
@@ -199,8 +153,10 @@ export default function GameShell({ controller, game, onBackToSlots }) {
       observer.disconnect();
       window.removeEventListener("resize", scheduleFit);
       shell.style.removeProperty("--collision-logo-max-width");
+      shell.style.removeProperty("--compact-logo-left");
+      shell.style.removeProperty("--compact-logo-width");
     };
-  }, [state.visualMode, state.showGameMenu]);
+  }, [compactHeader, state.visualMode, state.showGameMenu]);
   useLayoutEffect(() => {
     let active = true;
     const image = backgroundRef.current;
@@ -243,6 +199,11 @@ export default function GameShell({ controller, game, onBackToSlots }) {
   const { isLanguageChanging, language, t } = useLanguage();
   const jackpotLanguage = /^(en|eng)([-_]|$)/i.test(state.context.locale ?? "") ? "en" : language;
   const currency = state.player?.currency || state.context.currency;
+  const jackpotCards = showJackpots && (
+    <Jackpots amounts={jackpotAmounts}
+      currency={state.context.initSource === "demo-stand" ? "TJS" : currency}
+      language={jackpotLanguage} inGame />
+  );
   useEffect(() => {
     const alternateLanguage = language === "ru" ? "tg" : "ru";
     const timer = window.setTimeout(() => {
@@ -296,6 +257,8 @@ export default function GameShell({ controller, game, onBackToSlots }) {
           : undefined
       }
       data-fluid-fit="true"
+      data-compact-header={compactHeader ? "true" : undefined}
+      data-portrait-tablet={portraitTablet ? "true" : undefined}
       data-layout-ready={layoutReady ? "true" : "false"}
       data-guest={guest ? "true" : "false"}
       data-module-mode={state.context.mode}
@@ -303,6 +266,7 @@ export default function GameShell({ controller, game, onBackToSlots }) {
     >
       <div
         className="game_area"
+        data-jackpot-stack={showJackpots && !compactHeader ? "true" : undefined}
         data-view2-info={showInlineView2Paytable ? "true" : "false"}
       >
         <img
@@ -329,14 +293,7 @@ export default function GameShell({ controller, game, onBackToSlots }) {
           height="712"
         />
 
-        {showJackpots && (
-          <Jackpots
-            amounts={jackpotAmounts}
-            currency={state.context.initSource === "demo-stand" ? "TJS" : currency}
-            language={jackpotLanguage}
-            inGame
-          />
-        )}
+        {compactHeader ? headerJackpotTarget && createPortal(jackpotCards, headerJackpotTarget) : jackpotCards}
 
         {!showInlineView2Paytable && !runtimeState && !derived.isVisualDoubling && !state.doubleState.active && (
           <DrawTicket

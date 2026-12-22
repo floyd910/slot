@@ -270,6 +270,18 @@ export const STARTUP_ASSETS = {
   ],
 };
 
+export const JACKPOT_WIN_IMAGE_SOURCES = Object.freeze([
+  "/assets/img/jackpot-win/panel.png",
+  "/assets/img/jackpot-win/crown.png",
+  "/assets/img/jackpot-win/title.png",
+  "/assets/img/jackpot-win/amount-frame.png",
+  "/assets/img/jackpot-win/button.png",
+  "/assets/img/jackpot-win/coins-left.png",
+  "/assets/img/jackpot-win/coins-right.png",
+  "/assets/img/jackpot-win/glow.png",
+  "/assets/img/jackpot-win/frame-flare.png",
+]);
+
 export const JACKPOT_CROWN_SOURCES = Object.freeze({
   gold: "/assets/img/chooser/jackpot/gold-crown.webp",
   silver: "/assets/img/chooser/jackpot/silver-crown.webp",

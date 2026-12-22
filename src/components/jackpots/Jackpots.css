@@ -129,16 +129,12 @@
 .configured-game .game_area > .chooser-jackpots--in-game {
   --jackpot-gap: min(32px, 4%);
   position: absolute;
-  top: var(--jackpot-row-top, 6px);
-  left: var(--jackpot-row-right-edge, 50%);
+  top: calc(var(--jackpot-row-top, 6px) + var(--phone-layout-drop, 0px));
+  left: 50%;
   z-index: 25;
   width: min(700px, 60vw, max(300px, calc(100% - 632px)));
-  transform: translateX(var(--jackpot-row-translate, -50%));
+  transform: translateX(-50%);
   pointer-events: none;
-}
-
-.configured-game .frame-app .game_area > .header_img {
-  translate: var(--jackpot-logo-offset-x, 0px) var(--jackpot-logo-offset-y, 0px);
 }
 
 .chooser-jackpots--in-game .chooser-jackpot {
@@ -151,6 +147,36 @@
 .configured-game .game_area > .chooser-jackpots--in-game[data-responsive-jackpots] {
   left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
   width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 639px) and (orientation: portrait),
+  (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+  .app-root .configured-game .frame-app[data-fluid-fit="true"]:not(.doubling-active)
+    .game_area > .header_img {
+    translate: 0 calc(var(--jackpot-phone-logo-shift, 0px) + var(--phone-layout-drop, 0px) + var(--phone-logo-extra-gap, 0px)) !important;
+  }
+}
+
+.app-root .configured-game .frame-app[data-portrait-tablet="true"]:not(.doubling-active)
+  .game_area > .header_img {
+  translate: 0 calc(var(--jackpot-phone-logo-shift, 0px) + var(--phone-layout-drop, 0px) + var(--phone-logo-extra-gap, 0px)) !important;
+}
+
+@media (min-width: 1025px) {
+  .configured-game .frame-app:not([data-portrait-tablet]) .game_area[data-jackpot-stack] > .header_img {
+    position: absolute;
+    top: calc(-1 * var(--game-header-height, 48px));
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  .configured-game .frame-app:not([data-portrait-tablet]) .game_area[data-jackpot-stack]
+    > .chooser-jackpots--in-game:not([data-responsive-jackpots]) {
+    top: calc(var(--jackpot-row-top, 6px) - 10px);
+    left: 50%;
+    transform: translateX(-50%);
+  }
 }
 
 @media (orientation: portrait) and (min-width: 390px) and (min-height: 700px),
@@ -184,6 +210,25 @@
 .chooser-jackpots--in-game .chooser-jackpot__value > span {
   font-size: min(6.1cqw, 13px);
 }
+
+.header-jackpots .chooser-jackpots { --jackpot-gap: 4px; }
+
+.header-jackpots .chooser-jackpot {
+  min-height: 0;
+  padding: 0;
+}
+
+.header-jackpots .chooser-jackpot__title {
+  margin: 0 0 2px 16%;
+  overflow: hidden;
+  font-size: clamp(7px, 10cqw, 12px);
+  text-overflow: ellipsis;
+}
+
+.header-jackpots .chooser-jackpot__crown { width: min(17cqw, 20px); }
+.header-jackpots .chooser-jackpot__value { padding: 2px 1px; }
+.header-jackpots .chooser-jackpot__value strong { font-size: min(15cqw, 16px); }
+.header-jackpots .chooser-jackpot__value > span { font-size: min(9cqw, 9px); }
 
 .jackpot-digit {
   position: relative;

@@ -91,6 +91,9 @@ function LanguageFlag({ option }) {
   return <span className="lang-chooser__flag-fallback">{option.flagLabel}</span>;
 }
 const Header = ({
+  compactHeader = false,
+  iconOnlyControls = false,
+  jackpotTargetRef,
   doublingActive = false,
   infoActive = false,
   infoDisabled = false,
@@ -178,12 +181,13 @@ const Header = ({
       : null;
 
   return (
-    <header className={`game-header${doublingActive ? " header--doubling-active" : ""}`}>
+    <header className={`game-header${doublingActive ? " header--doubling-active" : ""}${iconOnlyControls ? " game-header--compact" : ""}`}>
       <div className="header-left">
         <button
           type="button"
           className="header-games-button"
           onClick={onBackToSlots}
+          aria-label={t("games")}
         >
           <img
             className="header-games-button__icon"
@@ -198,6 +202,7 @@ const Header = ({
           ref={languageButtonRef}
           type="button"
           className="lang-chooser__button"
+          aria-label={activeLanguage.label}
           aria-haspopup="listbox"
           aria-expanded={languageOpen}
           onClick={toggleLanguageMenu}
@@ -215,6 +220,7 @@ const Header = ({
         </button>
         {languageMenu}
       </div>
+      {compactHeader && <div className="header-jackpots" ref={jackpotTargetRef} />}
       </div>
       {!menuOpen && <div className="header-btns">
         <button

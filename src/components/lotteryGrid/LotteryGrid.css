@@ -1708,6 +1708,13 @@
   }
 }
 
+@media (max-width: 639px) and (orientation: portrait),
+  (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+  .frame-app:is(.view-1, .view-2) .grid-bottom-panel--screen-corner {
+    top: calc(max(1px, var(--phone-ticket-center, 25px) - 24px) + var(--phone-layout-drop, 0px) + var(--phone-logo-extra-gap, 0px));
+  }
+}
+
 /* The original project previously rendered a second ticket below the grid.
    Keep its state logic inert while the shared screen-corner ticket owns the UI. */
 .frame-app .grid-bottom-panel:not(.grid-bottom-panel--screen-corner) {

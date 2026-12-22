@@ -2,88 +2,155 @@
   position: fixed;
   inset: 0;
   box-sizing: border-box;
-  width: min(25rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
+  width: min(900px, calc(100% - 16px), calc(142dvh - 36px));
+  max-height: none;
+  aspect-ratio: 908 / 640;
   margin: auto;
-  padding: 0.5rem 1.15rem 0.55rem;
-  border: 1px solid #a98443;
-  border-radius: 0.9rem;
-  background: #18121e;
-  color: #ffd271;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #fff3d1;
   text-align: center;
   font-family: Arial, sans-serif;
-  animation: jackpot-win-enter 350ms ease-out both;
+  container-type: inline-size;
+  animation: jackpot-win-enter 650ms cubic-bezier(0.22, 0.75, 0.25, 1) both;
 }
 
 .jackpot-win::backdrop {
-  background: rgb(13 9 17 / 82%);
+  background: rgb(15 5 22 / 58%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
-.jackpot-win__coin {
-  display: block;
-  width: clamp(1.8rem, 8vh, 3.15rem);
-  aspect-ratio: 1;
-  margin: 0 auto 0.65rem;
-  border: 1px solid #ffd271;
-  border-radius: 50%;
-  background: #96590d;
+.jackpot-win > img,
+.jackpot-win h2 {
+  position: absolute;
+  height: auto;
+  margin: 0;
+  pointer-events: none;
 }
+
+.jackpot-win::before,
+.jackpot-win::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+}
+
+.jackpot-win::before {
+  inset: -9% 2% 0;
+  background: url("/assets/img/jackpot-win/frame-flare.png") center 98% / 78% auto no-repeat;
+  opacity: 0.75;
+}
+
+.jackpot-win::after {
+  inset: -4% -1%;
+  background:
+    radial-gradient(circle closest-side, #fff5bd, #ffbe34 35%, transparent) 7% 21% / 9px 9px,
+    radial-gradient(circle closest-side, #ffe592, transparent) 11% 9% / 5px 5px,
+    radial-gradient(circle closest-side, #ffd369, transparent) 24% 7% / 6px 6px,
+    radial-gradient(circle closest-side, #fff5bd, #ffbe34 35%, transparent) 87% 13% / 9px 9px,
+    radial-gradient(circle closest-side, #ffd369, transparent) 95% 31% / 5px 5px,
+    radial-gradient(circle closest-side, #ffe592, transparent) 2% 57% / 7px 7px,
+    radial-gradient(circle closest-side, #ffd369, transparent) 98% 61% / 6px 6px,
+    radial-gradient(circle closest-side, #ffe592, transparent) 11% 93% / 6px 6px,
+    radial-gradient(circle closest-side, #fff5bd, #ffbe34 35%, transparent) 91% 91% / 9px 9px;
+  background-repeat: no-repeat;
+  animation: jackpot-win-particles 9s ease-in-out infinite alternate;
+}
+
+.jackpot-win__panel {
+  inset: 4% 0 auto;
+  width: 100%;
+  filter: drop-shadow(0 0 1.7cqw #ffac38b8) drop-shadow(0 0 3cqw #e4984160);
+}
+.jackpot-win__glow { top: -9%; left: 8%; width: 84%; opacity: 0.9; }
+.jackpot-win__crown { top: 0; left: 37%; width: 26%; }
 
 .jackpot-win h2 {
-  margin: 0 0 0.55rem;
-  font-size: clamp(1.15rem, 4.6vmin, 1.75rem);
-  font-weight: 800;
-  line-height: 1.15;
-  text-transform: uppercase;
+  top: 22%;
+  left: 14%;
+  width: 72%;
+}
+
+.jackpot-win h2 img { display: block; width: 100%; }
+
+.jackpot-win p {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
 }
 
 .jackpot-win__congratulations,
-.jackpot-win__you-won {
-  margin: 0;
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: 700;
-  line-height: 1.25;
-  text-transform: uppercase;
-}
-
-.jackpot-win__you-won {
-  margin-top: 0.4rem;
-  color: #c7c1ca;
-}
-
-.jackpot-win__amount {
-  margin: 0.6rem 0 0.55rem;
-  overflow-wrap: anywhere;
-  font-size: clamp(1.55rem, 6vmin, 2.45rem);
+.jackpot-win__prize {
+  left: 9%;
+  width: 82%;
   font-weight: 800;
   line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  text-shadow: 0 1px #ac6117, 0 2px 4px #230713;
 }
 
+.jackpot-win .jackpot-win__congratulations { bottom: calc(40% + 5px + 3.52cqw); margin-bottom: 5px; font-size: 4.3cqw; }
+.jackpot-win .jackpot-win__prize { bottom: 40%; margin-bottom: 5px; color: #ffdc83; font-size: 3.2cqw; line-height: 3.52cqw; }
+
+.jackpot-win__amount {
+  top: 60%;
+  left: 17%;
+  display: grid;
+  place-items: center;
+  width: 66%;
+  height: 19%;
+  padding: 0 7%;
+  background: url("/assets/img/jackpot-win/amount-frame.png") center / 100% 100% no-repeat;
+  color: #ffe49b;
+  font: 900 min(7.4cqw, calc(80cqw / var(--prize-length))) / 1 "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px #fff5cf, 0 2px #a34009, 0 0 0.15em #ffa426;
+  white-space: nowrap;
+}
+
+.jackpot-win__coins { bottom: 7%; width: 27%; }
+.jackpot-win__coins--left { left: 3%; }
+.jackpot-win__coins--right { right: 3%; }
+
 .jackpot-win button {
-  min-width: min(10rem, 100%);
+  position: absolute;
+  top: 80%;
+  left: 27%;
+  display: grid;
+  place-items: center;
+  width: 46%;
+  height: 17%;
   min-height: 44px;
-  padding: 0.35rem 0.85rem;
+  padding: 0 4%;
   border: 0;
-  border-radius: 0.3rem;
-  background: #20583d;
+  border-radius: 2em;
+  background: transparent url("/assets/img/jackpot-win/button.png") center / 100% 100% no-repeat;
   color: #fff;
-  font: 700 0.72rem Arial, sans-serif;
+  font: 800 4.2cqw / 1 Arial, sans-serif;
+  text-shadow: 0 2px 3px #124507;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .jackpot-win button:focus-visible {
-  outline: 2px solid #fff4d5;
-  outline-offset: 2px;
+  outline: none;
+  filter: brightness(1.16);
 }
 
 @keyframes jackpot-win-enter {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; transform: translateY(-12dvh); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes jackpot-win-particles {
+  from { transform: translateY(1%) scale(0.98); }
+  to { transform: translateY(-3%) scale(1.035); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .jackpot-win::after { animation: none; }
   .jackpot-win { animation: none; }
 }

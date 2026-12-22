@@ -664,3 +664,23 @@ header.header--doubling-active {
     font-size: 10px;
   }
 }
+.game-header--compact .header-left { gap: 8px; }
+
+.game-header--compact :is(.header-games-button__label, .lang-chooser__label, .lang-chooser__chevron) {
+  display: none;
+}
+
+.game-header--compact :is(.header-games-button, .lang-chooser__button) {
+  width: 32px;
+  min-width: 0;
+  padding-inline: 0;
+  justify-content: center;
+}
+
+.game-header--compact .header-jackpots:not(:empty) {
+  flex: 0 0 clamp(132px, 32vw, 370px);
+  width: clamp(132px, 32vw, 370px);
+  margin-left: 7px;
+}
+
+.game-header--compact .header-jackpots:empty { display: none; }
