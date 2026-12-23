@@ -121,7 +121,7 @@
     padding-inline: var(--landscape-safe-left) var(--landscape-safe-right);
   }
 
-  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active)
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active):not([data-desktop-view1-fit="true"])
     .game_area .main-container__center {
     width: var(--landscape-fitted-board-width, var(--landscape-board-width));
     max-width: none;
@@ -129,17 +129,17 @@
     transform: none !important;
   }
 
-  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active)
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active):not([data-desktop-view1-fit="true"])
     .game_area :is(.lottery-grid-view1__top, .lottery-grid-view1__bottom, .lottery-grid-view1__row) {
     width: 100%;
   }
 
-  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active)
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active):not([data-desktop-view1-fit="true"])
     .game_area .lottery-grid-view1__row {
     grid-template-columns: 32px minmax(0, 1fr);
   }
 
-  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active)
+  .app-root .configured-game .frame-app[data-fluid-fit="true"].view-1:not(.doubling-active):not([data-desktop-view1-fit="true"])
     .game_area :is(.lottery-grid-view1__column-labels, .lottery-grid-view1__row-cells) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }

@@ -1,3 +1,27 @@
+.configured-game .frame-app[data-portrait-tablet="true"] .bottom-bar .footer-block {
+  border-radius: 0;
+}
+
+.app-root .configured-game .frame-app[data-portrait-tablet="true"] .bottom-bar
+  :is(.footer-block-desktop, .footer-block-tablet) {
+  display: none;
+}
+
+.app-root .configured-game .frame-app[data-portrait-tablet="true"] .bottom-bar .footer-block-mobile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+}
+
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1024px) and (min-height: 501px),
+  (orientation: landscape) and (min-width: 1025px) and (max-width: 1366px) and (min-height: 501px) and (pointer: coarse) {
+  .app-root .configured-game .frame-app .bottom-bar .footer-block {
+    border-radius: 0;
+  }
+}
+
 .bottom-bar {
   width: 100%;
   bottom: 0;
@@ -1496,6 +1520,60 @@
 }
 
 /* Keep the win box height stable when the line detail or Double appears. */
+@media (orientation: portrait) and (min-width: 640px) and (max-width: 1366px) {
+  .app-root .configured-game .frame-app .bottom-bar :is(.footer-block-desktop, .footer-block-tablet) {
+    display: none;
+  }
+
+  .app-root .configured-game .frame-app .bottom-bar .footer-block-mobile {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 28px 10px 10px;
+    gap: 8px;
+    border-radius: 0;
+  }
+
+  .app-root .configured-game .footer-block-mobile > .winning-metric-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .app-root .configured-game .footer-block-mobile .winning-metric {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .app-root .configured-game .footer-block-mobile .footer-flex {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .app-root .configured-game .footer-block-mobile .footer-flex > * {
+    min-width: 0;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 1366px) {
+  .app-root .configured-game .frame-app .bottom-bar .footer-block.footer-block-mobile {
+    box-sizing: border-box;
+    width: calc(100% - 20px);
+    max-width: none;
+    margin-inline: 10px;
+    border-radius: 18px 18px 0 0;
+  }
+}
+
 .bottom-bar .footer-block .winning-metric .bottom-bar-metric__value {
   box-sizing: border-box;
   height: var(--footer-value-height, auto);

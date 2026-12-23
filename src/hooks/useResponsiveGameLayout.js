@@ -59,7 +59,7 @@ export const DESKTOP_JACKPOT_QUERY =
 export const JACKPOT_LOGO_GAP = 5;
 export const PORTRAIT_TABLET_QUERY =
   "(min-width: 640px) and (max-width: 1024px) and (orientation: portrait), " +
-  "(min-width: 1025px) and (max-width: 1366px) and (orientation: portrait) and (pointer: coarse)";
+  "(min-width: 1025px) and (max-width: 1366px) and (orientation: portrait)";
 export const JACKPOTS_ABOVE_LOGO_QUERY =
   "(max-width: 639px) and (orientation: portrait), " + PORTRAIT_TABLET_QUERY + ", " +
   "(max-width: 1024px) and (max-height: 500px) and (orientation: landscape)";
@@ -109,7 +109,8 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top)
         : 0;
       const shortFrame = root.getBoundingClientRect().height <= 620;
-      const mobilePortrait = window.matchMedia("(max-width: 639px) and (orientation: portrait)").matches;
+      const portraitTablet = window.matchMedia(PORTRAIT_TABLET_QUERY).matches;
+      const mobilePortrait = portraitTablet || window.matchMedia("(max-width: 639px) and (orientation: portrait)").matches;
       const doubleChestBottom = mobilePortrait && footer?.classList.contains("footer-block-mobile")
         ? fixedFooterBottom
         : footer?.classList.contains("footer-block-mobile")
@@ -125,12 +126,11 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       }
       if (!area || !logo || !center || root.classList.contains("doubling-active")) return;
 
-      const portraitTablet = window.matchMedia(PORTRAIT_TABLET_QUERY).matches;
       const jackpotsAboveLogo = jackpotRow && window.matchMedia(JACKPOTS_ABOVE_LOGO_QUERY).matches;
       const getPhoneLogoShift = () => parseFloat(logo.style.getPropertyValue("--jackpot-phone-logo-shift")) || 0;
       const getLayoutLogoBottom = () => logo.getBoundingClientRect().bottom - getPhoneLogoShift();
 
-      const desktopViewport = window.matchMedia("(min-width: 1025px)").matches;
+      const desktopViewport = !portraitTablet && window.matchMedia("(min-width: 1025px)").matches;
       const fullHeightView2 = root.classList.contains("view-2");
       const frameLandscape = window.matchMedia(
         "(orientation: landscape) and (max-width: 1280px)",
@@ -138,7 +138,8 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       const tabletLandscapeView1 = !fullHeightView2 &&
         root.hasAttribute("data-compact-header") &&
         window.matchMedia("(orientation: landscape) and (min-height: 501px)").matches;
-      const desktopView1 = !fullHeightView2 && desktopViewport && !frameLandscape;
+      const desktopView1 = !fullHeightView2 && desktopViewport &&
+        (!frameLandscape || window.matchMedia("(min-width: 1280px) and (min-height: 621px)").matches);
       const qualityLimitedView2 = fullHeightView2 && !desktopViewport;
       const centeredPortraitView2 = qualityLimitedView2 && window.matchMedia(
         "(orientation: portrait) and (max-width: 1024px)",
@@ -153,6 +154,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       root.style.removeProperty("--minimum-view1-grid-width");
       root.style.removeProperty("--mobile-view1-cell-height");
       root.style.removeProperty("--mobile-view1-natural-cell-height");
+      root.style.removeProperty("--portrait-view1-width");
       root.removeAttribute("data-mobile-view1-fit");
       root.style.removeProperty("--minimum-view2-grid-width");
       if (frameLandscape) {
@@ -166,6 +168,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
           : GAP;
       root.dataset.desktopView1Fit = String(desktopView1);
       root.style.removeProperty("--desktop-view1-grid-width");
+      root.style.removeProperty("--desktop-view1-matched-height");
       root.style.setProperty("--desktop-view1-gap", "20px");
       root.style.setProperty("--desktop-view1-left-shift", "0px");
       root.style.setProperty("--desktop-view1-right-shift", "0px");
@@ -234,7 +237,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       const view2Reels = fullHeightView2
         ? activeGrid?.querySelector(".lottery-grid-view2")
         : null;
-      const proportionalView2 = view2Reels && !mobilePortrait && !phoneLandscape && areaRect.width >= 640;
+      const proportionalView2 = view2Reels && !mobilePortrait;
       const activeGridRect = activeGrid?.getBoundingClientRect();
       const centerRect = center.getBoundingClientRect();
       const ticketGridCorrection = activeGridRect
@@ -319,21 +322,12 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         }));
         const gap = parseFloat(getComputedStyle(root.querySelector(".frame-content")).columnGap) || 0;
         const grid = panels.find(({ element }) => element === center);
+        const left = panels.find(({ element }) => element.classList.contains("main-container__left"));
+        const matchedHeight = Math.min(availableHeight, left?.rect.height ?? availableHeight);
         const sideWidth = panels.reduce((sum, { element, rect }) =>
           sum + (element === center ? 0 : rect.width), 0);
-        const gridWidth = Math.max(1, fittedSurfaceWidth - 40 - sideWidth -
-          gap * (panels.length - 1));
-        const visibleGridParts = Array.from(center.querySelectorAll(
-          ".lottery-grid-view1, .lottery-grid-view1-cell"
-        )).filter(isVisible).map((element) => element.getBoundingClientRect());
-        const overhang = Math.max(0, ...visibleGridParts.flatMap((rect) => [
-          grid.rect.left - rect.left, rect.right - grid.rect.right,
-        ]));
         const gapCount = panels.length - 1;
-        const gridZoom = Math.min(availableHeight / Math.max(1, grid.rect.height),
-          gridWidth / Math.max(1, grid.rect.width),
-          Math.max(1, fittedSurfaceWidth - 40 - sideWidth - 20 * gapCount) /
-            Math.max(1, grid.rect.width + overhang * gapCount));
+        const gridZoom = matchedHeight / Math.max(1, grid.rect.height);
         root.style.setProperty("--desktop-view1-gap",
           20 + "px");
         root.style.setProperty("--desktop-view1-center-zoom", String(gridZoom));
@@ -344,6 +338,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         root.style.setProperty("--desktop-view1-grid-width",
           maximumGridWidth / Math.max(0.001, gridZoom) + "px");
         root.style.setProperty("--desktop-view1-panel-height", availableHeight + "px");
+        root.style.setProperty("--desktop-view1-matched-height", matchedHeight + "px");
         root.style.setProperty("--fluid-footer-reserve",
           `${Math.max(20, areaRect.bottom - footerTop + 20)}px`);
         // Keep panels inside the viewport; only the grid yields width.
@@ -612,20 +607,28 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       }
 
       if (proportionalView2) {
+        const tablet = portraitTablet || root.hasAttribute("data-compact-header");
+        const cellWidth = tablet ? 242.65696716308594 : VIEW2_CELL_WIDTH;
+        const cellHeight = tablet ? 157.01332092285156 : VIEW2_CELL_HEIGHT;
+        const boardWidth = tablet ? 5 * cellWidth + 4 * VIEW2_GRID_GAP + 12 : VIEW2_BOARD_WIDTH;
+        const boardHeight = tablet ? VIEW2_ROW_COUNT * cellHeight + 2 * VIEW2_GRID_GAP + 8 : VIEW2_BOARD_HEIGHT;
         const stackedContentBottom = jackpotClearance
           ? logoBottom + jackpotClearance - JACKPOT_GRID_GAP - (stackedDesktopJackpots ? 10 : 0)
           : logoBottom;
-        const top = Math.max(logoBottom, stackedContentBottom, mobileTabletLogoTop) + GRID_EDGE_GAP;
-        const bottom = footerTop - GRID_EDGE_GAP;
+        const landscapeView2 = areaRect.width > areaRect.height;
+        const clearance = landscapeView2 ? 20 : GRID_EDGE_GAP;
+        const top = Math.max(logoBottom, stackedContentBottom, mobileTabletLogoTop) + clearance;
+        const bottom = footerTop - clearance;
         const height = Math.max(1, bottom - top);
-        const width = Math.max(1, landscapeWidth - 2 * GRID_EDGE_GAP);
-        scale = Math.min(width / (VIEW2_BOARD_WIDTH + 2 * VIEW2_WIN_NUMBER_OVERHANG),
-          height / VIEW2_BOARD_HEIGHT);
+        const width = Math.max(1, landscapeWidth - 2 * clearance);
+        const fittedWidth = landscapeView2 ? boardWidth : boardWidth + 2 * VIEW2_WIN_NUMBER_OVERHANG;
+        scale = Math.min(tablet && !landscapeView2 ? 1 : Infinity,
+          width / fittedWidth, height / boardHeight);
         root.setAttribute("data-proportional-view2", "");
         root.style.setProperty("--fluid-content-scale", String(scale));
-        root.style.setProperty("--fitted-view2-board-width", VIEW2_BOARD_WIDTH + "px");
-        root.style.setProperty("--fluid-view2-grid-height", VIEW2_BOARD_HEIGHT + "px");
-        root.style.setProperty("--fluid-view2-cell-height", VIEW2_CELL_HEIGHT + "px");
+        root.style.setProperty("--fitted-view2-board-width", boardWidth + "px");
+        root.style.setProperty("--fluid-view2-grid-height", boardHeight + "px");
+        root.style.setProperty("--fluid-view2-cell-height", cellHeight + "px");
         root.style.setProperty("--fluid-view2-grid-gap", VIEW2_GRID_GAP + "px");
         const board = view2Reels.getBoundingClientRect();
         const centeredTop = top + (height - board.height) / 2;
@@ -653,6 +656,19 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         }
       }
 
+      const gridOnlyLandscape = view1Grid && areaRect.width > areaRect.height &&
+        !isVisible(root.querySelector(".main-container__left")) &&
+        !isVisible(root.querySelector(".main-container__right"));
+      if (view1Grid && (mobilePortrait || gridOnlyLandscape)) {
+        const areaStyle = getComputedStyle(area);
+        const horizontalPadding = (parseFloat(areaStyle.paddingLeft) || 0) +
+          (parseFloat(areaStyle.paddingRight) || 0);
+        const portraitInset = gridOnlyLandscape ? Math.max(horizontalPadding, 60)
+          : mobilePortrait ? Math.max(horizontalPadding, 20) : horizontalPadding;
+        const availableWidth = Math.max(1, Math.min(areaRect.width - portraitInset, landscapeWidth));
+        root.style.setProperty("--portrait-view1-width", availableWidth / scale + "px");
+      }
+
       const phoneBoard = view1Grid || view2Reels;
       if (!proportionalView2 && (mobilePortrait || phoneLandscape || portraitTablet) && !root.hasAttribute("data-compact-header") &&
           isVisible(phoneBoard) && isVisible(footer)) {
@@ -675,6 +691,45 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
           root.style.setProperty("--header-content-start", resolvedContentTop + "px");
           root.style.setProperty("--phone-layout-drop", drop + "px");
           root.style.setProperty("--phone-logo-extra-gap", logoGap + "px");
+        }
+      }
+
+      if (gridOnlyLandscape && isVisible(footer)) {
+        const contentBottom = logo.getBoundingClientRect().bottom;
+        const cardsBottom = jackpotRow?.getBoundingClientRect().bottom ?? contentBottom;
+        const topLimit = Math.max(contentBottom, cardsBottom, mobileTabletLogoTop) + 30;
+        const bottomLimit = footer.getBoundingClientRect().top - 30;
+        const cells = Array.from(view1Grid.querySelectorAll(".lottery-grid-view1__row-cells"),
+          row => row.querySelector(".lottery-grid-view1-cell")).filter(Boolean);
+        const board = view1Grid.getBoundingClientRect();
+        const overflow = board.height - Math.max(1, bottomLimit - topLimit);
+        if (overflow > 0 && cells.length) {
+          const currentHeight = cells[0].getBoundingClientRect().height;
+          root.style.setProperty("--mobile-view1-cell-height",
+            Math.max(1, currentHeight - overflow / cells.length) / scale + "px");
+        }
+        const fitted = view1Grid.getBoundingClientRect();
+        const top = topLimit + Math.max(0, bottomLimit - topLimit - fitted.height) / 2;
+        resolvedContentTop += top - fitted.top;
+        root.style.setProperty("--fluid-content-top", resolvedContentTop + "px");
+        root.style.setProperty("--header-content-start", resolvedContentTop + "px");
+      }
+
+      if (desktopView1 && isVisible(footer)) {
+        const rowBounds = boardElements.map(element => element.getBoundingClientRect());
+        const rowTop = Math.min(...rowBounds.map(rect => rect.top));
+        const rowBottom = Math.max(...rowBounds.map(rect => rect.bottom));
+        const contentBottom = jackpotClearance
+          ? logoBottom + jackpotClearance - JACKPOT_GRID_GAP - (stackedDesktopJackpots ? 10 : 0)
+          : logoBottom;
+        const availableTop = Math.max(contentBottom, mobileTabletLogoTop);
+        const availableBottom = footer.getBoundingClientRect().top;
+        const rowHeight = rowBottom - rowTop;
+        if (availableBottom - availableTop >= rowHeight) {
+          const centeredTop = availableTop + (availableBottom - availableTop - rowHeight) / 2;
+          resolvedContentTop += centeredTop - rowTop;
+          root.style.setProperty("--fluid-content-top", resolvedContentTop + "px");
+          root.style.setProperty("--header-content-start", resolvedContentTop + "px");
         }
       }
 

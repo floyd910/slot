@@ -71,11 +71,9 @@ export default function DrawTicket({ spinResult, isSpinning }) {
       <div className="grid-bottom-panel__footer">
         <div className="grid-bottom-panel__draw">
           <img className="grid-bottom-panel__icon" src="/img/ui/draw-info-icon.png" alt="" />
-          {expanded && (
-            <span className="grid-bottom-panel__draw-number">
-              {copy.drawLabel}{lastTicket?.drawNumber ?? "—"}
-            </span>
-          )}
+          <span className={`grid-bottom-panel__draw-number${expanded ? "" : " grid-bottom-panel__tablet-draw"}`}>
+            {copy.drawLabel}{lastTicket?.drawNumber ?? "—"}
+          </span>
         </div>
       </div>
     </div>
