@@ -101,6 +101,8 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       root.style.removeProperty("--phone-layout-drop");
       root.style.removeProperty("--phone-logo-extra-gap");
       root.removeAttribute("data-proportional-view2");
+      root.removeAttribute("data-fixed-short-grid");
+      root.removeAttribute("data-short-landscape-grid");
       const footerTopForReserve = getFooterBoundaryTop(root, footer, areaBounds?.bottom);
       const footerReserve = areaBounds
         ? Math.max(0, areaBounds.bottom - footerTopForReserve)
@@ -738,6 +740,23 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
           root.style.setProperty("--fluid-content-top", resolvedContentTop + "px");
           root.style.setProperty("--header-content-start", resolvedContentTop + "px");
         }
+      }
+
+      const fixedShortGrid = (view1Grid || view2Reels) && isVisible(footer) &&
+        window.matchMedia("(orientation: landscape) and (min-width: 850px) and (max-width: 960px) and (min-height: 220px) and (max-height: 260px)").matches;
+      if (fixedShortGrid) {
+        const targetHeight = 116 + Math.min(40, Math.max(0, window.innerHeight - 220));
+        const topEdge = Math.max(mobileTabletLogoTop, logo.getBoundingClientRect().bottom);
+        const availableHeight = Math.max(1, footer.getBoundingClientRect().top - topEdge - 4);
+        const fit = Math.min(1, (landscapeWidth - 20) / 806, availableHeight / targetHeight);
+        root.style.setProperty("--short-grid-height", targetHeight + "px");
+        const symbolGrowth = (targetHeight - 116) / 40;
+        root.style.setProperty("--short-symbol-width", 45.3 + 20.6 * symbolGrowth + "px");
+        root.style.setProperty("--short-symbol-height", 29.3 + 13.3 * symbolGrowth + "px");
+        root.style.setProperty("--short-grid-scale", String(fit));
+        root.style.setProperty("--short-grid-top", topEdge - areaRect.top +
+          (footer.getBoundingClientRect().top - topEdge - targetHeight * fit) / 2 + "px");
+        root.setAttribute("data-fixed-short-grid", "");
       }
 
       root.style.setProperty("--fluid-ticket-font-size", `${14 / scale}px`);

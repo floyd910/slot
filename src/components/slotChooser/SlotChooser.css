@@ -143,17 +143,27 @@
 
 @media (orientation: landscape) and (max-height: 520px) {
   .slot-chooser {
+    box-sizing: border-box;
     padding: 10px 24px;
   }
 
   .slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    height: calc(100dvh - 20px);
     width: min(100%, 760px);
     gap: 10px 16px;
   }
 
   .slot {
     max-width: 150px;
+    height: calc((100dvh - 30px) / 2);
+    min-height: 0;
+  }
+
+  .slot img {
+    height: 100%;
+    object-fit: contain;
   }
 }
 

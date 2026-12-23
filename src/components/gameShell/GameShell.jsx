@@ -123,6 +123,15 @@ export default function GameShell({ controller, game, onBackToSlots, compactHead
       const leftEdge = leftControls?.getBoundingClientRect().right ?? safeGap;
       const rightEdge = rightControls?.getBoundingClientRect().left ?? (window.innerWidth - safeGap);
       if (compactHeader) {
+        if (window.matchMedia("(orientation: landscape) and (min-width: 850px) and (max-width: 960px) and (max-height: 500px)").matches) {
+          const grid = shell.querySelector(".preloaded-grid-view--active .lottery-grid");
+          const bounds = grid?.getBoundingClientRect();
+          const gridCenter = bounds ? (bounds.left + bounds.right) / 2 : centerX;
+          const width = Math.max(0, Math.min(gridCenter - leftEdge, rightEdge - gridCenter) * 2 - 2 * safeGap);
+          shell.style.setProperty("--compact-logo-left", `${gridCenter - width / 2}px`);
+          shell.style.setProperty("--compact-logo-width", `${width}px`);
+          return;
+        }
         const width = Math.max(0, rightEdge - leftEdge - 2 * safeGap);
         shell.style.setProperty("--compact-logo-left", `${leftEdge + safeGap}px`);
         shell.style.setProperty("--compact-logo-width", `${width}px`);

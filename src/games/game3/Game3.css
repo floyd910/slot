@@ -1560,3 +1560,420 @@ button:disabled {
   object-fit: contain;
   transform: translate(-50%, -50%);
 }
+
+.app-root .configured-game .frame-app[data-fixed-short-grid]:is(.view-1, .view-2):not(.doubling-active)
+  .game-main-layout > .frame-content {
+  top: var(--short-grid-top) !important;
+  bottom: auto !important;
+  height: var(--short-grid-height, 116px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: center;
+  transform: none !important;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-fixed-short-grid]:is(.view-1, .view-2):not(.doubling-active)
+  .game_area :is(.main-container__center, .lottery-grid--view1, .lottery-grid--view2, .lottery-grid-view1, .lottery-grid-view2) {
+  box-sizing: border-box;
+  width: 806px !important;
+  height: var(--short-grid-height, 116px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-fixed-short-grid]:is(.view-1, .view-2):not(.doubling-active)
+  .game_area .main-container__center {
+  flex: 0 0 806px !important;
+  margin: 0 !important;
+  translate: none !important;
+  transform: scale(var(--short-grid-scale)) !important;
+  transform-origin: top center;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1 {
+  padding: 4px 8px !important;
+  gap: 3px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1
+  :is(.lottery-grid-view1__top, .lottery-grid-view1__bottom) { gap: 3px !important; }
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1
+  :is(.lottery-grid-view1__row, .lottery-grid-view1__column-labels, .lottery-grid-view1__row-cells) {
+  width: 100% !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1
+  :is(.lottery-grid-view1__column-labels, .lottery-grid-view1__row-cells) {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1
+  .lottery-grid-view1__column-labels { margin-bottom: 0 !important; }
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1
+  .lottery-grid-view1__column-label {
+  min-height: 9px !important;
+  font-size: 9px !important;
+  line-height: 10px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1-cell {
+  height: 18.75px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1-cell__value {
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-fixed-short-grid].view-2:not(.doubling-active)
+  .game_area .lottery-grid-view2 {
+  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-fixed-short-grid].view-2:not(.doubling-active)
+  .game_area .lottery-grid-view2 > .lottery-grid-view2-cell {
+  height: 100% !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1 {
+  display: grid !important;
+  grid-template-rows: minmax(0, 3fr) 1px minmax(0, 1.3fr);
+  padding: 4px 8px !important;
+  gap: 2px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__top {
+  display: grid;
+  grid-template-rows: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  gap: 2px !important;
+  min-height: 0;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__bottom {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__row {
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: 4px;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__row-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__column-labels {
+  flex: 0 0 8px;
+  height: 8px;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__column-label {
+  height: 8px;
+  min-height: 0 !important;
+  font-size: 7px !important;
+  line-height: 8px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__row-label {
+  width: 16px;
+  margin: 0 !important;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1__row-cells {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 2px !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1-cell {
+  height: 100% !important;
+  min-height: 0;
+  border-radius: 3px;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1-cell__value {
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+.app-root .configured-game .frame-app[data-fixed-short-grid].view-1 .lottery-grid-view1 > .hr {
+  height: 1px;
+  margin: 0;
+}
+
+.app-root .configured-game .frame-app[data-fluid-fit="true"][data-fixed-short-grid].view-2:not(.doubling-active)
+  .lottery-grid-view2 > .lottery-grid-view2-cell:not(:is(
+    .lottery-grid-view2-cell--symbol-1,
+    .lottery-grid-view2-cell--symbol-2,
+    .lottery-grid-view2-cell--symbol-3,
+    .lottery-grid-view2-cell--symbol-4,
+    .lottery-grid-view2-cell--symbol-5,
+    .lottery-grid-view2-cell--symbol-6
+  )) .lottery-grid-view2-cell__image {
+  inset: auto !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: var(--short-symbol-width) !important;
+  height: var(--short-symbol-height) !important;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #2a0040;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #280041;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #11003f;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #04001d;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-10 {
+  background: #3c9b06;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-11 {
+  background: #050021;
+}
+
+.app-root .configured-game[data-game-id="ganchina-sokrovishch"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-12 {
+  background: #1f003c;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #020c3a;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #020c26;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #04276c;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #01162a;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-10 {
+  background: #0854b2;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-11 {
+  background: #041024;
+}
+
+.app-root .configured-game[data-game-id="marvorid-djemchug"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-12 {
+  background: #042280;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #0d0108;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #550308;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #11010b;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #6b2406;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-10 {
+  background: #6b0503;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-11 {
+  background: #220206;
+}
+
+.app-root .configured-game[data-game-id="khiradmandi-makor"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-12 {
+  background: #222508;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #040723;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #070e1c;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #080a10;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #0b0909;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-10 {
+  background: #0854ce;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-11 {
+  background: #0839ce;
+}
+
+.app-root .configured-game[data-game-id="egypt"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-12 {
+  background: #e68406;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #220202;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #6d89b1;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #3b0d03;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #3b0f01;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-10 {
+  background: #7f2802;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-11 {
+  background: #842102;
+}
+
+.app-root .configured-game[data-game-id="kadima-drevnii"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-12 {
+  background: #392321;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #030254;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #02073b;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #000023;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #1c0f50;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-10 {
+  background: #091253;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-11 {
+  background: #06010f;
+}
+
+.app-root .configured-game[data-game-id="khocha-afandi"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-12 {
+  background: #060c52;
+}
+
+.app-root .configured-game[data-game-id="babylon"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #09000f;
+}
+
+.app-root .configured-game[data-game-id="babylon"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #100b0b;
+}
+
+.app-root .configured-game[data-game-id="babylon"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-8 {
+  background: #230f0a;
+}
+
+.app-root .configured-game[data-game-id="babylon"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-9 {
+  background: #220722;
+}
+
+.app-root .configured-game[data-game-id="fruits"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-0 {
+  background: #ba6703;
+}
+
+.app-root .configured-game[data-game-id="fruits"]
+  .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
+  background: #09000e;
+}
