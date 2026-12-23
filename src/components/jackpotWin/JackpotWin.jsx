@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import "./JackpotWin.css";
 
 const art = "/assets/img/jackpot-win/";
@@ -26,6 +26,32 @@ export default function JackpotWin({ amount, currency, language, onContinue }) {
     return () => dialog.close();
   }, []);
 
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const box = dialog.querySelector(".jackpot-win__amount");
+    const text = box.querySelector(".jackpot-win__amount-text");
+    const baseline = text.querySelector(".jackpot-win__baseline");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) return undefined;
+    const align = () => {
+      text.style.removeProperty("transform");
+      const style = getComputedStyle(text);
+      context.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+      const metrics = context.measureText(prize);
+      const boxBounds = box.getBoundingClientRect();
+      const baselineY = baseline.getBoundingClientRect().top;
+      const inkCenter = baselineY +
+        (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2;
+      const shift = boxBounds.top + boxBounds.height / 2 - inkCenter;
+      text.style.transform = "translateY(" + shift + "px)";
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [prize]);
+
   return (
     <dialog
       ref={dialogRef}
@@ -43,7 +69,7 @@ export default function JackpotWin({ amount, currency, language, onContinue }) {
       <p className="jackpot-win__congratulations">{labels.congratulations}</p>
       <p className="jackpot-win__prize" id="jackpot-win-prize">{labels.prize}</p>
       <p className="jackpot-win__amount" id="jackpot-win-amount" style={{ "--prize-length": prize.length }}>
-        {prize}
+        <span className="jackpot-win__amount-text">{prize}<i className="jackpot-win__baseline" aria-hidden="true" /></span>
       </p>
       <img className="jackpot-win__coins jackpot-win__coins--left" src={art + "coins-left.png"} alt="" />
       <img className="jackpot-win__coins jackpot-win__coins--right" src={art + "coins-right.png"} alt="" />
