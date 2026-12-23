@@ -10,8 +10,16 @@ const copy = {
 };
 
 function formatPrize(amount) {
-  const [whole, fraction = ""] = String(amount).trim().split(".");
-  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + fraction.slice(0, 2).padEnd(2, "0");
+  const numeric = Number(amount);
+  const decimal = String(amount).trim();
+  const plain = /^\d+(?:\.\d+)?$/.test(decimal)
+    ? decimal
+    : Number.isFinite(numeric) && numeric >= 0 ? numeric.toFixed(3) : "0";
+  const [whole, fraction = ""] = plain.split(".");
+  const thousandths = BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, "0").slice(0, 3));
+  const rounded = thousandths + (Number(fraction[3] ?? 0) >= 5 ? 1n : 0n);
+  const formattedWhole = String(rounded / 1000n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return formattedWhole + "." + String(rounded % 1000n).padStart(3, "0");
 }
 
 export default function JackpotWin({ amount, currency, language, onContinue }) {

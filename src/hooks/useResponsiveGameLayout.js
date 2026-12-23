@@ -616,7 +616,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
           ? logoBottom + jackpotClearance - JACKPOT_GRID_GAP - (stackedDesktopJackpots ? 10 : 0)
           : logoBottom;
         const landscapeView2 = areaRect.width > areaRect.height;
-        const clearance = landscapeView2 ? 20 : GRID_EDGE_GAP;
+        const clearance = phoneLandscape ? 10 : landscapeView2 ? 20 : GRID_EDGE_GAP;
         const top = Math.max(logoBottom, stackedContentBottom, mobileTabletLogoTop) + clearance;
         const bottom = footerTop - clearance;
         const height = Math.max(1, bottom - top);
@@ -630,6 +630,12 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         root.style.setProperty("--fluid-view2-grid-height", boardHeight + "px");
         root.style.setProperty("--fluid-view2-cell-height", cellHeight + "px");
         root.style.setProperty("--fluid-view2-grid-gap", VIEW2_GRID_GAP + "px");
+        if (phoneLandscape) {
+          const fittedHeight = height / scale;
+          const cellHeight = Math.max(1, (fittedHeight - 2 * VIEW2_GRID_GAP - 8) / VIEW2_ROW_COUNT);
+          root.style.setProperty("--fluid-view2-grid-height", fittedHeight + "px");
+          root.style.setProperty("--fluid-view2-cell-height", cellHeight + "px");
+        }
         const board = view2Reels.getBoundingClientRect();
         const centeredTop = top + (height - board.height) / 2;
         resolvedContentTop += centeredTop - board.top;
@@ -663,7 +669,7 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
         const areaStyle = getComputedStyle(area);
         const horizontalPadding = (parseFloat(areaStyle.paddingLeft) || 0) +
           (parseFloat(areaStyle.paddingRight) || 0);
-        const portraitInset = gridOnlyLandscape ? Math.max(horizontalPadding, 60)
+        const portraitInset = gridOnlyLandscape ? Math.max(horizontalPadding, phoneLandscape ? 20 : 60)
           : mobilePortrait ? Math.max(horizontalPadding, 20) : horizontalPadding;
         const availableWidth = Math.max(1, Math.min(areaRect.width - portraitInset, landscapeWidth));
         root.style.setProperty("--portrait-view1-width", availableWidth / scale + "px");
@@ -695,15 +701,16 @@ export function useResponsiveGameLayout(rootRef, layoutMode) {
       }
 
       if (gridOnlyLandscape && isVisible(footer)) {
+        const clearance = phoneLandscape ? 10 : 30;
         const contentBottom = logo.getBoundingClientRect().bottom;
         const cardsBottom = jackpotRow?.getBoundingClientRect().bottom ?? contentBottom;
-        const topLimit = Math.max(contentBottom, cardsBottom, mobileTabletLogoTop) + 30;
-        const bottomLimit = footer.getBoundingClientRect().top - 30;
+        const topLimit = Math.max(contentBottom, cardsBottom, mobileTabletLogoTop) + clearance;
+        const bottomLimit = footer.getBoundingClientRect().top - clearance;
         const cells = Array.from(view1Grid.querySelectorAll(".lottery-grid-view1__row-cells"),
           row => row.querySelector(".lottery-grid-view1-cell")).filter(Boolean);
         const board = view1Grid.getBoundingClientRect();
         const overflow = board.height - Math.max(1, bottomLimit - topLimit);
-        if (overflow > 0 && cells.length) {
+        if ((overflow > 0 || phoneLandscape) && cells.length) {
           const currentHeight = cells[0].getBoundingClientRect().height;
           root.style.setProperty("--mobile-view1-cell-height",
             Math.max(1, currentHeight - overflow / cells.length) / scale + "px");

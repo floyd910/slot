@@ -230,6 +230,12 @@
 .header-jackpots .chooser-jackpot__value strong { font-size: min(15cqw, 16px); }
 .header-jackpots .chooser-jackpot__value > span { font-size: min(9cqw, 9px); }
 
+@media (orientation: landscape) and (max-width: 720px) {
+  .header-jackpots .chooser-jackpot__title {
+    font-size: 4.5px;
+  }
+}
+
 .jackpot-digit {
   position: relative;
   display: inline-block;
