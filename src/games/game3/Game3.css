@@ -1977,3 +1977,14 @@ button:disabled {
   .frame-app[data-fixed-short-grid].view-2 .lottery-grid-view2-cell--symbol-7 {
   background: #09000e;
 }
+
+.app-root .configured-game[data-game-id="fruits"]
+  .frame-app.view-2:not([data-fixed-short-grid]) .lottery-grid-view2-cell__image {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  object-fit: fill !important;
+  transform: none !important;
+}

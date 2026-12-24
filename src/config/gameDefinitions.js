@@ -144,6 +144,7 @@ const game2View2Symbol = (symbol, staticImage) =>
 
 const fruitsView2Symbol = (symbol) =>
   Object.freeze({
+    fillCell: true,
     staticImage: winVideoPoster(8, symbol),
     artworkBorderInset: 0,
     videoSrc: `/assets/video/animations/game8/${symbol}-win.webm?v=20261103-gif-source-v2`,
